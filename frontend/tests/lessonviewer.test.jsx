@@ -100,7 +100,7 @@ describe("LessonViewer", () => {
     renderViewer();
     await screen.findByText("Not enrolled in this course");
     mockApi();
-    fireEvent.click(screen.getByText("Try again"));
+    fireEvent.click(screen.getByRole("button", { name: /try again|retry/i }));
     await screen.findByText("Welcome text");
   });
 

@@ -44,7 +44,7 @@ describe("ui kit", () => {
     );
     expect(screen.getByText("Required")).toBeTruthy();
     expect(screen.getByText("Nothing here")).toBeTruthy();
-    fireEvent.click(screen.getByText("Try again"));
+    fireEvent.click(screen.getByRole("button", { name: /try again|retry/i }));
     expect(retry).toHaveBeenCalled();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("100");
   });

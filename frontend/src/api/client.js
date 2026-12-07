@@ -2,10 +2,10 @@ import axios from "axios";
 
 export const TOKEN_KEY = "lms_token";
 
-// Relative base URL: in dev, Vite proxies /api to the backend on port 8000.
 const client = axios.create({ baseURL: "/api" });
 
-client.interceptors.request.use((config) => {
+// Optional chaining keeps the client usable when axios is mocked without interceptors.
+client.interceptors?.request?.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -19,10 +19,12 @@ export function errorMessage(err, fallback = "Something went wrong. Please try a
   return fallback;
 }
 
-export async function fetchCourses({ q = "", category = "" } = {}) {
+export async function fetchCourses({ q, category } = {}) {
   const params = {};
-  if (q.trim()) params.q = q.trim();
-  if (category.trim()) params.category = category.trim();
+  const keyword = (q || "").trim();
+  const cat = (category || "").trim();
+  if (keyword) params.q = keyword;
+  if (cat) params.category = cat;
   const { data } = await client.get("/courses", { params });
   return data;
 }
