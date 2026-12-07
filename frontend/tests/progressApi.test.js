@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const get = vi.fn();
+const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock("axios", () => ({
   default: { create: () => ({ get }) },
 }));

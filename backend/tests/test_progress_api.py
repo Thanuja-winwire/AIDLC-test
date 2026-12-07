@@ -25,10 +25,10 @@ def student(db_session):
 def _seed_items(db, course, lessons=0, quizzes=0, assignments=0):
     lesson_ids, quiz_ids, assignment_ids = [], [], []
     for i in range(lessons):
-        l = models.Lesson(course_id=course.id, title=f"L{i}", position=i + 1)
-        db.add(l)
+        lesson = models.Lesson(course_id=course.id, title=f"L{i}", position=i + 1)
+        db.add(lesson)
         db.flush()
-        lesson_ids.append(l.id)
+        lesson_ids.append(lesson.id)
     for i in range(quizzes):
         q = models.Quiz(course_id=course.id, title=f"Q{i}")
         db.add(q)
