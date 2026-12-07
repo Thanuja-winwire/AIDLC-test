@@ -1,12 +1,19 @@
+import os
+import sys
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.database import Base, get_db
-from app.main import app
-from app.models import Course, User
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
+
+from app import models  # noqa: E402
+from app.database import Base, get_db  # noqa: E402
+from app.main import app  # noqa: E402
+from app.security import create_access_token, hash_password  # noqa: E402
 
 
 @pytest.fixture()
@@ -24,31 +31,55 @@ def db_session():
     finally:
         session.close()
         Base.metadata.drop_all(bind=engine)
+        engine.dispose()
 
 
 @pytest.fixture()
 def client(db_session):
-    def override_get_db():
+    def override():
         yield db_session
 
-    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_db] = override
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
 
 
-@pytest.fixture()
-def instructor(db_session):
-    user = User(name="Ida Instructor", email="ida@example.com", password_hash="x", role="instructor")
-    db_session.add(user)
-    db_session.commit()
+def _make_user(db, name, email, role):
+    user = models.User(
+        name=name, email=email, password_hash=hash_password("secret123"), role=role
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
     return user
 
 
 @pytest.fixture()
+def make_user(db_session):
+    def factory(name="User", email="user@example.com", role="student"):
+        return _make_user(db_session, name, email, role)
+
+    return factory
+
+
+@pytest.fixture()
+def auth_headers():
+    def factory(user):
+        return {"Authorization": f"Bearer {create_access_token(user.id, user.role)}"}
+
+    return factory
+
+
+@pytest.fixture()
+def instructor(db_session):
+    return _make_user(db_session, "Ida Instructor", "ida@example.com", "instructor")
+
+
+@pytest.fixture()
 def make_course(db_session, instructor):
-    def _make(title, description="", category="General", status="published"):
-        course = Course(
+    def factory(title="Course", description="", category="", status="published"):
+        course = models.Course(
             title=title,
             description=description,
             category=category,
@@ -57,6 +88,7 @@ def make_course(db_session, instructor):
         )
         db_session.add(course)
         db_session.commit()
+        db_session.refresh(course)
         return course
 
-    return _make
+    return factory
