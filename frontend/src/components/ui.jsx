@@ -96,3 +96,21 @@ export function Field({ label, children }) {
 
 export const inputClass =
   "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30";
+
+// Accessible progress bar; `percent` is clamped to 0-100.
+export function ProgressBar({ percent = 0, label = "Progress" }) {
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  const tone = value >= 100 ? "bg-emerald-500" : "bg-brand-600";
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={value}
+      className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
+    >
+      <div className={`h-full rounded-full transition-all duration-500 ${tone}`} style={{ width: `${value}%` }} />
+    </div>
+  );
+}
