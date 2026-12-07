@@ -1,16 +1,24 @@
+"""Pydantic schemas (JSON keys are snake_case)."""
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    email: str
+    role: str
 
 
 class CourseOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-
     id: int
     title: str
-    description: str
-    category: str
+    description: str = ""
+    category: str = ""
     status: str
     instructor_id: int
     instructor_name: Optional[str] = None
@@ -19,35 +27,52 @@ class CourseOut(BaseModel):
 
 class AttachmentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-
     id: int
-    lesson_id: int
     filename: str
     content_type: Optional[str] = None
-    size_bytes: int = 0
+    size_bytes: Optional[int] = None
 
 
 class LessonCreate(BaseModel):
-    title: str
+    title: str = Field(min_length=1, max_length=200)
     content: str = ""
     video_url: Optional[str] = None
-    position: Optional[int] = None
+    position: Optional[int] = Field(default=None, ge=1)
 
-
-class LessonUpdate(LessonCreate):
-    pass
+    @field_validator("video_url")
+    @classmethod
+    def _video_url_http(cls, v):
+        if v is None or v == "":
+            return None
+        if not (v.startswith("http://") or v.startswith("https://")):
+            raise ValueError("video_url must be an http(s) link")
+        return v
 
 
 class LessonOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-
     id: int
     course_id: int
     title: str
-    content: str
+    content: Optional[str] = ""
     video_url: Optional[str] = None
     position: int
+
+
+class LessonDetail(LessonOut):
     attachments: List[AttachmentOut] = []
+    completed: bool = False
+
+
+class ProgressOut(BaseModel):
+    completed_items: int
+    total_items: int
+    percent: int
+
+
+class CompleteOut(BaseModel):
+    progress: ProgressOut
+    certificate_code: Optional[str] = None
 
 
 class AssignmentCreate(BaseModel):
@@ -64,18 +89,14 @@ class AssignmentUpdate(BaseModel):
 
 class AssignmentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-
     id: int
     course_id: int
     title: str
-    description: str
+    description: Optional[str] = ""
     due_date: datetime
-    created_at: Optional[datetime] = None
 
 
 class SubmissionOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
     id: int
     assignment_id: int
     student_id: int
@@ -84,7 +105,7 @@ class SubmissionOut(BaseModel):
     original_filename: Optional[str] = None
     has_file: bool = False
     submitted_at: Optional[datetime] = None
-    grade: Optional[float] = None
+    grade: Optional[int] = None
     feedback: Optional[str] = None
 
 

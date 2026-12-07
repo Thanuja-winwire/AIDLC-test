@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from "react-router-dom";
 import Catalog from "./pages/Catalog.jsx";
+import LessonViewer from "./pages/student/LessonViewer";
 import AssignmentSubmit from "./pages/student/AssignmentSubmit.jsx";
 import CourseEditor from "./pages/instructor/CourseEditor.jsx";
 import { EmptyState } from "./components/ui.jsx";
@@ -34,6 +35,7 @@ export default function App() {
     <Layout>
       <Routes>
         <Route path="/" element={<Catalog />} />
+        <Route path="/courses/:courseId/learn" element={<LessonViewer />} />
         <Route path="/assignments/:assignmentId" element={<AssignmentSubmit />} />
         <Route path="/instructor/courses/:courseId" element={<CourseEditor />} />
         <Route
