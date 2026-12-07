@@ -1,6 +1,6 @@
 """Pydantic schemas (JSON keys are snake_case)."""
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -11,6 +11,19 @@ class UserOut(BaseModel):
     name: str
     email: str
     role: str
+    is_active: bool = True
+
+
+class UserUpdate(BaseModel):
+    role: Optional[Literal["student", "instructor", "admin"]] = None
+    is_active: Optional[bool] = None
+
+
+class AdminStats(BaseModel):
+    users: int
+    courses: int
+    enrollments: int
+    certificates: int
 
 
 class CourseOut(BaseModel):
