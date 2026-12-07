@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
+from pathlib import Path
 
 from app import models
+from app.config import settings
 from app.models import Attachment, Course, Enrollment, Lesson, LessonCompletion
 
 
@@ -25,10 +27,12 @@ def _setup(db, make_user, enrolled=True):
     return student, course, lessons
 
 
-def test_us6_ac1_lessons_listed_in_order_with_materials(client, db_session, make_user, auth_headers, tmp_path):
+def test_us6_ac1_lessons_listed_in_order_with_materials(client, db_session, make_user, auth_headers):
     student, course, lessons = _setup(db_session, make_user)
     first = next(le for le in lessons if le.position == 1)
-    stored = tmp_path / "abc.txt"
+    # Downloads are only served from inside the storage directory.
+    stored = Path(settings.STORAGE_DIR) / "uploads" / "us6-ac1-notes.txt"
+    stored.parent.mkdir(parents=True, exist_ok=True)
     stored.write_text("hello")
     att = Attachment(lesson_id=first.id, filename="notes.txt", stored_path=str(stored),
                      content_type="text/plain", size_bytes=5)
@@ -47,6 +51,7 @@ def test_us6_ac1_lessons_listed_in_order_with_materials(client, db_session, make
     dl = client.get(f"/api/attachments/{att.id}/download", headers=headers)
     assert dl.status_code == 200
     assert dl.content == b"hello"
+    stored.unlink()
 
 
 def test_us6_ac1_not_enrolled_student_is_forbidden(client, db_session, make_user, auth_headers):
