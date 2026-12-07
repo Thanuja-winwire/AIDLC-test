@@ -15,3 +15,41 @@ class CourseOut(BaseModel):
     instructor_id: int
     instructor_name: Optional[str] = None
     created_at: Optional[datetime] = None
+
+
+class AssignmentCreate(BaseModel):
+    title: str
+    description: str = ""
+    due_date: datetime
+
+
+class AssignmentUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    due_date: Optional[datetime] = None
+
+
+class AssignmentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    course_id: int
+    title: str
+    description: str
+    due_date: datetime
+    created_at: Optional[datetime] = None
+
+
+class SubmissionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    assignment_id: int
+    student_id: int
+    student_name: Optional[str] = None
+    text_content: Optional[str] = None
+    original_filename: Optional[str] = None
+    has_file: bool = False
+    submitted_at: Optional[datetime] = None
+    grade: Optional[float] = None
+    feedback: Optional[str] = None

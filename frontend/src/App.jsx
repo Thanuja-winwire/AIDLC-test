@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from "react-router-dom";
 import Catalog from "./pages/Catalog.jsx";
+import AssignmentSubmit from "./pages/student/AssignmentSubmit.jsx";
 import { EmptyState } from "./components/ui.jsx";
 
 function Layout({ children }) {
@@ -32,6 +33,7 @@ export default function App() {
     <Layout>
       <Routes>
         <Route path="/" element={<Catalog />} />
+        <Route path="/assignments/:assignmentId" element={<AssignmentSubmit />} />
         <Route
           path="*"
           element={<EmptyState title="Page not found" message="The page you are looking for does not exist." />}

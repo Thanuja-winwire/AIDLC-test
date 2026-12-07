@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 
 from .database import Base
@@ -36,3 +36,35 @@ class Course(Base):
     created_at = Column(DateTime, default=utcnow)
 
     instructor = relationship("User", back_populates="courses")
+    assignments = relationship("Assignment", back_populates="course", cascade="all, delete-orphan")
+
+
+class Assignment(Base):
+    __tablename__ = "assignments"
+
+    id = Column(Integer, primary_key=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=False)
+    title = Column(String, nullable=False)
+    description = Column(Text, nullable=False, default="")
+    due_date = Column(DateTime, nullable=False)  # stored as naive UTC
+    created_at = Column(DateTime, default=utcnow)
+
+    course = relationship("Course", back_populates="assignments")
+    submissions = relationship("Submission", back_populates="assignment", cascade="all, delete-orphan")
+
+
+class Submission(Base):
+    __tablename__ = "submissions"
+
+    id = Column(Integer, primary_key=True)
+    assignment_id = Column(Integer, ForeignKey("assignments.id"), nullable=False)
+    student_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    text_content = Column(Text, nullable=True)
+    file_path = Column(String, nullable=True)  # relative to STORAGE_DIR
+    original_filename = Column(String, nullable=True)
+    submitted_at = Column(DateTime, default=utcnow)
+    grade = Column(Float, nullable=True)  # set by grading (separate story)
+    feedback = Column(Text, nullable=True)
+
+    assignment = relationship("Assignment", back_populates="submissions")
+    student = relationship("User")
