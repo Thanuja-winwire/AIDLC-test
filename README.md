@@ -7,6 +7,7 @@ A FastAPI + SQLite service for managing a library's books.
 python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+npm install                 # only needed to run the web interface tests
 ```
 
 ## Run
@@ -15,9 +16,13 @@ uvicorn app.main:app --reload --port 8000
 ```
 The database file is `books.db` in this folder; set `BOOKS_DB` to use another path.
 
+## Web interface
+Open `http://localhost:8000/` once the server is running. The page (`app/static/index.html`, `styles.css`, `app.js`) lets you search, add, edit and delete books, and borrow or return them. It needs the `/api/books` endpoints below.
+
 ## Test
 ```
-pytest
+pytest          # API tests
+npm test        # web interface tests (vitest + jsdom)
 ```
 
 ## Endpoints
