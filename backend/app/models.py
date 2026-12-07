@@ -1,38 +1,44 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 
-from app.database import Base
+from .database import Base
 
 
-def _now():
+def utcnow():
     return datetime.now(timezone.utc)
+
+
+_now = utcnow
 
 
 class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True)
-    name = Column(Text, nullable=False)
-    email = Column(Text, unique=True, nullable=False)
-    password_hash = Column(Text, nullable=False)
-    role = Column(Text, nullable=False, default="student")  # admin|instructor|student
+    name = Column(String, nullable=False)
+    email = Column(String, unique=True, nullable=False)
+    password_hash = Column(String, nullable=False)
+    role = Column(String, nullable=False, default="student")  # admin|instructor|student
     is_active = Column(Boolean, nullable=False, default=True)
-    created_at = Column(DateTime, default=_now)
+    created_at = Column(DateTime, default=utcnow)
+
+    courses = relationship("Course", back_populates="instructor")
 
 
 class Course(Base):
     __tablename__ = "courses"
 
     id = Column(Integer, primary_key=True)
-    title = Column(Text, nullable=False)
-    description = Column(Text, default="")
-    category = Column(Text, default="")
-    status = Column(Text, nullable=False, default="draft")  # draft|published
+    title = Column(String, nullable=False)
+    description = Column(Text, nullable=False, default="")
+    category = Column(String, nullable=False, default="")
+    status = Column(String, nullable=False, default="draft")  # draft|published
     instructor_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    created_at = Column(DateTime, default=_now)
+    created_at = Column(DateTime, default=utcnow)
 
+    instructor = relationship("User", back_populates="courses")
     lessons = relationship(
         "Lesson", back_populates="course", cascade="all, delete-orphan", order_by="Lesson.position"
     )

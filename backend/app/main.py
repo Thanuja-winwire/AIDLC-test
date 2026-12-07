@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import models  # noqa: F401  (registers tables)
-from app.database import Base, engine
-from app.routers import lessons
+from . import models  # noqa: F401  (registers tables on Base)
+from .database import Base, engine
+from .routers import courses, lessons
 
 
 def create_app() -> FastAPI:
@@ -15,6 +15,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     Base.metadata.create_all(bind=engine)
+    app.include_router(courses.router, prefix="/api")
     app.include_router(lessons.router, prefix="/api")
     return app
 

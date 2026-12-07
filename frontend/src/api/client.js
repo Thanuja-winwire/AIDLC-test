@@ -1,4 +1,20 @@
-// Thin fetch wrapper. All calls go to /api (proxied to the backend in dev).
+import axios from "axios";
+
+// Relative base URL: in dev, Vite proxies /api to the backend on port 8000.
+const client = axios.create({ baseURL: "/api" });
+
+export async function fetchCourses({ q = "", category = "" } = {}) {
+  const params = {};
+  if (q.trim()) params.q = q.trim();
+  if (category.trim()) params.category = category.trim();
+  const { data } = await client.get("/courses", { params });
+  return data;
+}
+
+export default client;
+
+// ---- fetch-based helpers (lessons and attachments, US-4) ----
+// All calls go to /api (proxied to the backend in dev).
 // The login token is read from localStorage under "token".
 const BASE = "/api";
 
