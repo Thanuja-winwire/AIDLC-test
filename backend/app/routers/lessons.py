@@ -115,7 +115,7 @@ def update_lesson(
     lesson.content = body.content
     lesson.video_url = _clean_video(body.video_url)
     if body.position is not None:
-        lessons = [l for l in _ordered(db, lesson.course_id) if l.id != lesson.id]
+        lessons = [item for item in _ordered(db, lesson.course_id) if item.id != lesson.id]
         lessons.insert(min(body.position, len(lessons) + 1) - 1, lesson)
         _renumber(lessons)
     db.commit()

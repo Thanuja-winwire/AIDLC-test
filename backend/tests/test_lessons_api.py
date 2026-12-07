@@ -48,8 +48,8 @@ def test_us4_ac1_instructor_manages_ordered_lessons(env):
     client, cid, h = env
     ids = [_lesson(client, cid, h, t).json()["id"] for t in ("A", "B", "C")]
     r = client.get(f"/api/courses/{cid}/lessons", headers=h["student"])
-    assert [l["title"] for l in r.json()] == ["A", "B", "C"]
-    assert [l["position"] for l in r.json()] == [1, 2, 3]
+    assert [item["title"] for item in r.json()] == ["A", "B", "C"]
+    assert [item["position"] for item in r.json()] == [1, 2, 3]
 
     # move C to the top
     r = client.put(
@@ -58,12 +58,13 @@ def test_us4_ac1_instructor_manages_ordered_lessons(env):
         headers=h["owner"],
     )
     assert r.status_code == 200
-    titles = [l["title"] for l in client.get(f"/api/courses/{cid}/lessons", headers=h["owner"]).json()]
+    current = client.get(f"/api/courses/{cid}/lessons", headers=h["owner"]).json()
+    titles = [item["title"] for item in current]
     assert titles == ["C", "A", "B"]
 
     assert client.delete(f"/api/lessons/{ids[0]}", headers=h["owner"]).status_code == 204
     left = client.get(f"/api/courses/{cid}/lessons", headers=h["owner"]).json()
-    assert [l["position"] for l in left] == [1, 2]
+    assert [item["position"] for item in left] == [1, 2]
 
 
 def test_us4_ac1_only_course_instructor_can_create(env):
