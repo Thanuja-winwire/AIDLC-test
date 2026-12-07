@@ -9,6 +9,7 @@ from .routers import courses, lessons, progress
 
 
 def create_app() -> FastAPI:
+    Base.metadata.create_all(bind=engine)
     app = FastAPI(title="LMS API")
     app.add_middleware(
         CORSMiddleware,
@@ -17,7 +18,6 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    Base.metadata.create_all(bind=engine)
     app.include_router(courses.router, prefix="/api")
     app.include_router(lessons.router, prefix="/api")
     app.include_router(progress.router, prefix="/api")

@@ -21,17 +21,13 @@ def utcnow():
     return datetime.now(timezone.utc)
 
 
-_now = utcnow
-
-
 class User(Base):
     __tablename__ = "users"
-
     id = Column(Integer, primary_key=True)
     name = Column(String, nullable=False)
     email = Column(String, unique=True, nullable=False, index=True)
     password_hash = Column(String, nullable=False)
-    role = Column(String, nullable=False, default="student")  # admin|instructor|student
+    role = Column(String, nullable=False, default="student")
     is_active = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime, default=utcnow)
 
@@ -40,12 +36,11 @@ class User(Base):
 
 class Course(Base):
     __tablename__ = "courses"
-
     id = Column(Integer, primary_key=True)
     title = Column(String, nullable=False)
     description = Column(Text, nullable=False, default="")
     category = Column(String, nullable=False, default="")
-    status = Column(String, nullable=False, default="draft")  # draft|published
+    status = Column(String, nullable=False, default="draft")
     instructor_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime, default=utcnow)
 
@@ -152,17 +147,3 @@ class Certificate(Base):
     student_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     course_id = Column(Integer, ForeignKey("courses.id"), nullable=False)
     issued_at = Column(DateTime, default=utcnow)
-    lessons = relationship(
-        "Lesson", back_populates="course", cascade="all, delete-orphan", order_by="Lesson.position"
-    )
-    title = Column(Text, nullable=False)
-    video_url = Column(Text, nullable=True)
-    course = relationship("Course", back_populates="lessons")
-    attachments = relationship(
-        "Attachment", back_populates="lesson", cascade="all, delete-orphan", order_by="Attachment.id"
-    )
-    filename = Column(Text, nullable=False)
-    stored_path = Column(Text, nullable=False)
-    content_type = Column(Text, default="application/octet-stream")
-    size_bytes = Column(Integer, nullable=False, default=0)
-    lesson = relationship("Lesson", back_populates="attachments")
