@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import models  # noqa: F401  (registers tables on Base)
 from .database import Base, engine
-from .routers import assignments, courses, lessons
+from .routers import assignments, courses, lessons, progress
 
 
 def create_app() -> FastAPI:
@@ -18,6 +18,7 @@ def create_app() -> FastAPI:
     app.include_router(courses.router, prefix="/api")
     app.include_router(lessons.router, prefix="/api")
     app.include_router(assignments.router, prefix="/api")
+    app.include_router(progress.router, prefix="/api")
     return app
 
 

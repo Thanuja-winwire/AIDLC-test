@@ -86,3 +86,16 @@ class SubmissionOut(BaseModel):
     submitted_at: Optional[datetime] = None
     grade: Optional[float] = None
     feedback: Optional[str] = None
+
+
+class ProgressOut(BaseModel):
+    completed_items: int
+    total_items: int
+    percent: int
+    completed_lesson_ids: List[int] = []
+
+
+class StudentProgressOut(BaseModel):
+    student_id: int
+    name: str
+    percent: int
