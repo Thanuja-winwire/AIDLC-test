@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library Catalogue</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <h1 class="app-title">Library Catalogue</h1>
+      <button type="button" class="btn btn-primary" id="add-book-btn" data-testid="add-book-btn">+ Add Book</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="toolbar" aria-label="Search books">
+      <label for="search-input" class="visually-hidden">Search by title or author</label>
+      <input type="search" id="search-input" class="input" data-testid="search-input"
+             placeholder="Search by title or author" autocomplete="off">
+    </section>
+
+    <div id="error-banner" class="banner banner-error" role="alert" data-testid="error-banner" hidden>
+      <span id="error-message"></span>
+      <button type="button" class="btn btn-link" id="error-dismiss" data-testid="error-dismiss">Dismiss</button>
+    </div>
+
+    <div id="loading" class="skeleton-list" data-testid="loading" aria-live="polite" hidden>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+
+    <div id="empty-state" class="empty-state" data-testid="empty-state" hidden>
+      <h2 id="empty-title" class="empty-title">No books yet</h2>
+      <p id="empty-text" class="empty-text">Your catalogue is empty.</p>
+      <button type="button" class="btn btn-primary" id="empty-add-btn" data-testid="empty-add-btn">Add your first book</button>
+    </div>
+
+    <ul id="book-list" class="book-list" data-testid="book-list"></ul>
+  </main>
+
+  <dialog id="book-dialog" class="dialog" data-testid="book-dialog">
+    <form id="book-form" method="dialog" novalidate>
+      <h2 id="book-dialog-title" class="dialog-title">Add Book</h2>
+      <input type="hidden" id="book-id">
+      <div class="field">
+        <label for="book-title">Title</label>
+        <input type="text" id="book-title" name="title" class="input" data-testid="book-title" required>
+      </div>
+      <div class="field">
+        <label for="book-author">Author</label>
+        <input type="text" id="book-author" name="author" class="input" data-testid="book-author" required>
+      </div>
+      <div class="field">
+        <label for="book-genre">Genre</label>
+        <input type="text" id="book-genre" name="genre" class="input" data-testid="book-genre">
+      </div>
+      <div class="field">
+        <label for="book-publication-date">Publication date</label>
+        <input type="date" id="book-publication-date" name="publication_date" class="input" data-testid="book-publication-date">
+      </div>
+      <p id="book-form-error" class="field-error" role="alert" data-testid="book-form-error" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="book-cancel" data-testid="book-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="book-save" data-testid="book-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="borrow-dialog" class="dialog" data-testid="borrow-dialog">
+    <form id="borrow-form" method="dialog" novalidate>
+      <h2 class="dialog-title">Borrow Book</h2>
+      <input type="hidden" id="borrow-book-id">
+      <div class="field">
+        <label for="borrower-name">Borrower name</label>
+        <input type="text" id="borrower-name" name="borrower_name" class="input" data-testid="borrower-name" required>
+      </div>
+      <div class="field">
+        <label for="due-date">Due date</label>
+        <input type="date" id="due-date" name="due_date" class="input" data-testid="due-date" required>
+      </div>
+      <p id="borrow-form-error" class="field-error" role="alert" data-testid="borrow-form-error" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="borrow-cancel" data-testid="borrow-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="borrow-save" data-testid="borrow-save">Confirm borrow</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
