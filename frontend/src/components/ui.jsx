@@ -7,27 +7,36 @@ export function Spinner({ label = "Loading..." }) {
   );
 }
 
-export function EmptyState({ title, message }) {
+// `message` (catalog) or children (lessons) both supply the body text; `icon` optionally replaces the default glyph.
+export function EmptyState({ icon, title, message, children }) {
+  const body = message ?? children;
   return (
     <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400" aria-hidden="true">
-        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
-      </div>
+      {icon ? (
+        <div className="mb-4 text-3xl" aria-hidden="true">{icon}</div>
+      ) : (
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </div>
+      )}
       <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      {message && <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>}
+      {body && <p className="mt-1 max-w-sm text-sm text-slate-500">{body}</p>}
     </div>
   );
 }
 
-export function ErrorBanner({ message, onRetry }) {
+// `message` + optional `onRetry` (catalog), or plain children (lessons).
+export function ErrorBanner({ message, onRetry, children }) {
+  const text = message ?? children;
+  if (!text) return null;
   return (
     <div role="alert" className="flex items-start justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
       <div>
         <p className="text-sm font-semibold">Something went wrong</p>
-        <p className="mt-0.5 text-sm">{message}</p>
+        <p className="mt-0.5 text-sm">{text}</p>
       </div>
       {onRetry && (
         <Button variant="secondary" onClick={onRetry}>
@@ -68,10 +77,22 @@ export function Button({ variant = "primary", className = "", ...props }) {
   );
 }
 
-export function Card({ children, className = "" }) {
+export function Card({ children, className = "", ...props }) {
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md ${className}`}>
+    <div className={`rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md ${className}`} {...props}>
       {children}
     </div>
   );
 }
+
+export function Field({ label, children }) {
+  return (
+    <label className="block text-sm font-medium text-slate-700">
+      {label}
+      <div className="mt-1 font-normal">{children}</div>
+    </label>
+  );
+}
+
+export const inputClass =
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30";

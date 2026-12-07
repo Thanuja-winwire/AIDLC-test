@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from "react-router-dom";
 import Catalog from "./pages/Catalog.jsx";
+import CourseEditor from "./pages/instructor/CourseEditor.jsx";
 import { EmptyState } from "./components/ui.jsx";
 
 function Layout({ children }) {
@@ -32,6 +33,7 @@ export default function App() {
     <Layout>
       <Routes>
         <Route path="/" element={<Catalog />} />
+        <Route path="/instructor/courses/:courseId" element={<CourseEditor />} />
         <Route
           path="*"
           element={<EmptyState title="Page not found" message="The page you are looking for does not exist." />}

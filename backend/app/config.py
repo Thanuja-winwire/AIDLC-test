@@ -11,3 +11,9 @@ class Settings:
 
 
 settings = Settings()
+
+# Module-level aliases so `config.STORAGE_DIR` style access keeps working.
+DATABASE_URL = settings.DATABASE_URL
+SECRET_KEY = settings.SECRET_KEY
+STORAGE_DIR = settings.STORAGE_DIR
+MAX_UPLOAD_BYTES = settings.MAX_UPLOAD_BYTES
