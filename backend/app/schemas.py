@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 
 class CourseOut(BaseModel):
@@ -15,6 +15,39 @@ class CourseOut(BaseModel):
     instructor_id: int
     instructor_name: Optional[str] = None
     created_at: Optional[datetime] = None
+
+
+class AttachmentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    lesson_id: int
+    filename: str
+    content_type: Optional[str] = None
+    size_bytes: int = 0
+
+
+class LessonCreate(BaseModel):
+    title: str
+    content: str = ""
+    video_url: Optional[str] = None
+    position: Optional[int] = None
+
+
+class LessonUpdate(LessonCreate):
+    pass
+
+
+class LessonOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    course_id: int
+    title: str
+    content: str
+    video_url: Optional[str] = None
+    position: int
+    attachments: List[AttachmentOut] = []
 
 
 class AssignmentCreate(BaseModel):
@@ -53,23 +86,3 @@ class SubmissionOut(BaseModel):
     submitted_at: Optional[datetime] = None
     grade: Optional[float] = None
     feedback: Optional[str] = None
-class AttachmentOut(BaseModel):
-    filename: str
-    content_type: str
-    size_bytes: int
-class LessonCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
-    content: str = ""
-    video_url: Optional[str] = None
-    position: Optional[int] = Field(default=None, ge=1)
-class LessonUpdate(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
-    content: str = ""
-    video_url: Optional[str] = None
-    position: Optional[int] = Field(default=None, ge=1)
-class LessonOut(BaseModel):
-    content: str
-    video_url: Optional[str] = None
-    position: int
-    attachments: List[AttachmentOut] = []
-    completed: bool = False

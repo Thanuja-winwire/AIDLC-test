@@ -16,8 +16,8 @@ def create_app() -> FastAPI:
     )
     Base.metadata.create_all(bind=engine)
     app.include_router(courses.router, prefix="/api")
-    app.include_router(assignments.router, prefix="/api")
     app.include_router(lessons.router, prefix="/api")
+    app.include_router(assignments.router, prefix="/api")
     return app
 
 
