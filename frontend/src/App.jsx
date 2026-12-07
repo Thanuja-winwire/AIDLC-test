@@ -3,6 +3,9 @@ import Catalog from "./pages/Catalog.jsx";
 import LessonViewer from "./pages/student/LessonViewer";
 import AssignmentSubmit from "./pages/student/AssignmentSubmit.jsx";
 import CourseEditor from "./pages/instructor/CourseEditor.jsx";
+import AdminDashboard from "./pages/admin/Dashboard.jsx";
+import AdminUsers from "./pages/admin/Users.jsx";
+import AdminCourses from "./pages/admin/Courses.jsx";
 import { EmptyState } from "./components/ui.jsx";
 
 function Layout({ children }) {
@@ -18,9 +21,12 @@ function Layout({ children }) {
             </span>
             LMS
           </Link>
-          <nav className="text-sm font-medium text-slate-600">
+          <nav className="flex gap-1 text-sm font-medium text-slate-600">
             <Link to="/" className="rounded-md px-3 py-2 hover:bg-slate-100 hover:text-slate-900">
               Courses
+            </Link>
+            <Link to="/admin" className="rounded-md px-3 py-2 hover:bg-slate-100 hover:text-slate-900">
+              Admin
             </Link>
           </nav>
         </div>
@@ -38,6 +44,9 @@ export default function App() {
         <Route path="/courses/:courseId/learn" element={<LessonViewer />} />
         <Route path="/assignments/:assignmentId" element={<AssignmentSubmit />} />
         <Route path="/instructor/courses/:courseId" element={<CourseEditor />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/users" element={<AdminUsers />} />
+        <Route path="/admin/courses" element={<AdminCourses />} />
         <Route
           path="*"
           element={<EmptyState title="Page not found" message="The page you are looking for does not exist." />}
