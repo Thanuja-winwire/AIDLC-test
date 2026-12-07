@@ -1,6 +1,7 @@
-# LMS — Course catalog and search
+# LMS — Course catalog, search and lessons
 
 FastAPI backend (`backend/`) and React + Vite frontend (`frontend/`).
+Covers the course catalog and search, and lessons and learning materials (US-4).
 
 ## Setup
 
@@ -49,6 +50,8 @@ npm run dev
 ```
 
 Open http://localhost:5173 to browse and search the course catalog.
+Instructors manage lessons at `/instructor/courses/:courseId`.
+Uploads are limited to 10 MB and to an allow-list of document, image and archive types.
 
 ## Test
 

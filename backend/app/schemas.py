@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CourseOut(BaseModel):
@@ -53,3 +53,23 @@ class SubmissionOut(BaseModel):
     submitted_at: Optional[datetime] = None
     grade: Optional[float] = None
     feedback: Optional[str] = None
+class AttachmentOut(BaseModel):
+    filename: str
+    content_type: str
+    size_bytes: int
+class LessonCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = ""
+    video_url: Optional[str] = None
+    position: Optional[int] = Field(default=None, ge=1)
+class LessonUpdate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = ""
+    video_url: Optional[str] = None
+    position: Optional[int] = Field(default=None, ge=1)
+class LessonOut(BaseModel):
+    content: str
+    video_url: Optional[str] = None
+    position: int
+    attachments: List[AttachmentOut] = []
+    completed: bool = False

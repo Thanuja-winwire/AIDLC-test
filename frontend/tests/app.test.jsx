@@ -19,9 +19,9 @@ const sample = [
   },
 ];
 
-function renderApp() {
+function renderApp(path = "/") {
   return render(
-    <MemoryRouter initialEntries={["/"]}>
+    <MemoryRouter initialEntries={[path]}>
       <App />
     </MemoryRouter>
   );
@@ -29,6 +29,7 @@ function renderApp() {
 
 beforeEach(() => {
   api.fetchCourses.mockReset();
+  global.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [] });
 });
 
 test("US2-AC1 lists returned published courses with instructor", async () => {
@@ -70,4 +71,15 @@ test("US2 shows an error banner when the request fails", async () => {
   api.fetchCourses.mockRejectedValue(new Error("boom"));
   renderApp();
   expect(await screen.findByRole("alert")).toBeInTheDocument();
+});
+
+test("US4-AC1 shows a not-found message on an unknown route", () => {
+  renderApp("/nowhere");
+  expect(screen.getByText("Page not found")).toBeInTheDocument();
+});
+
+test("US4-AC1 mounts the course editor on the instructor course route", async () => {
+  renderApp("/instructor/courses/1");
+  expect(screen.queryByText("Page not found")).not.toBeInTheDocument();
+  await waitFor(() => expect(fetch).toHaveBeenCalled());
 });
