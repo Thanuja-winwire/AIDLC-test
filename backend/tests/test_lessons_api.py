@@ -1,47 +1,30 @@
-import os
-import tempfile
+import pytest
 
-_tmp = tempfile.mkdtemp()
-os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
-os.environ["STORAGE_DIR"] = f"{_tmp}/storage"
-
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-
-from app import models, security  # noqa: E402
-from app.database import Base, SessionLocal, engine  # noqa: E402
-from app.main import app  # noqa: E402
+from app import models
 
 
 @pytest.fixture()
-def env():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    users = {}
-    for key, role in [("owner", "instructor"), ("other", "instructor"), ("student", "student")]:
-        u = models.User(name=key, email=f"{key}@x.com", password_hash="x", role=role)
-        db.add(u)
-        db.flush()
-        users[key] = u.id
-    course = models.Course(title="Course", instructor_id=users["owner"])
-    db.add(course)
-    db.commit()
-    course_id = course.id
-    db.close()
-    headers = {
-        k: {"Authorization": f"Bearer {security.create_access_token(v)}"} for k, v in users.items()
+def env(client, db_session, make_user, auth_headers):
+    users = {
+        "owner": make_user("owner", "owner@x.com", "instructor"),
+        "other": make_user("other", "other@x.com", "instructor"),
+        "student": make_user("student", "student@x.com", "student"),
     }
-    return TestClient(app), course_id, headers
+    course = models.Course(title="Course", instructor_id=users["owner"].id)
+    db_session.add(course)
+    db_session.commit()
+    db_session.add(models.Enrollment(student_id=users["student"].id, course_id=course.id))
+    db_session.commit()
+    headers = {k: auth_headers(v) for k, v in users.items()}
+    return client, course.id, headers
 
 
 def _lesson(client, course_id, headers, title="L1", **extra):
-    r = client.post(
+    return client.post(
         f"/api/courses/{course_id}/lessons",
         json={"title": title, "content": "text", **extra},
         headers=headers["owner"],
     )
-    return r
 
 
 def test_us4_ac1_instructor_manages_ordered_lessons(env):
@@ -51,7 +34,6 @@ def test_us4_ac1_instructor_manages_ordered_lessons(env):
     assert [item["title"] for item in r.json()] == ["A", "B", "C"]
     assert [item["position"] for item in r.json()] == [1, 2, 3]
 
-    # move C to the top
     r = client.put(
         f"/api/lessons/{ids[2]}",
         json={"title": "C", "content": "text", "position": 1},
@@ -59,8 +41,7 @@ def test_us4_ac1_instructor_manages_ordered_lessons(env):
     )
     assert r.status_code == 200
     current = client.get(f"/api/courses/{cid}/lessons", headers=h["owner"]).json()
-    titles = [item["title"] for item in current]
-    assert titles == ["C", "A", "B"]
+    assert [item["title"] for item in current] == ["C", "A", "B"]
 
     assert client.delete(f"/api/lessons/{ids[0]}", headers=h["owner"]).status_code == 204
     left = client.get(f"/api/courses/{cid}/lessons", headers=h["owner"]).json()
