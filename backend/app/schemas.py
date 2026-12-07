@@ -29,9 +29,21 @@ class UserOut(BaseModel):
 class AttachmentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    lesson_id: int
     filename: str
     content_type: Optional[str] = None
-    size_bytes: Optional[int] = None
+    size_bytes: int = 0
+
+
+class LessonCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = ""
+    video_url: Optional[str] = None
+    position: Optional[int] = Field(default=None, ge=1)
+
+
+class LessonUpdate(LessonCreate):
+    pass
 
 
 class LessonOut(BaseModel):
@@ -58,14 +70,41 @@ class ProgressOut(BaseModel):
 class CompleteOut(BaseModel):
     progress: ProgressOut
     certificate_code: Optional[str] = None
-    content_type: str
-    size_bytes: int
-class LessonCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
-    content: str = ""
-    position: Optional[int] = Field(default=None, ge=1)
-class LessonUpdate(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
-    content: str = ""
-    position: Optional[int] = Field(default=None, ge=1)
-    content: str
+
+
+class AssignmentCreate(BaseModel):
+    title: str
+    description: str = ""
+    due_date: datetime
+
+
+class AssignmentUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    due_date: Optional[datetime] = None
+
+
+class AssignmentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    course_id: int
+    title: str
+    description: str
+    due_date: datetime
+    created_at: Optional[datetime] = None
+
+
+class SubmissionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    assignment_id: int
+    student_id: int
+    student_name: Optional[str] = None
+    text_content: Optional[str] = None
+    original_filename: Optional[str] = None
+    has_file: bool = False
+    submitted_at: Optional[datetime] = None
+    grade: Optional[float] = None
+    feedback: Optional[str] = None

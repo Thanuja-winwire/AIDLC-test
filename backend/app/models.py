@@ -6,6 +6,7 @@ from sqlalchemy import (
     Boolean,
     Column,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -45,6 +46,8 @@ class Course(Base):
     created_at = Column(DateTime, default=utcnow)
 
     instructor = relationship("User", back_populates="courses")
+    lessons = relationship("Lesson", back_populates="course", cascade="all, delete-orphan")
+    assignments = relationship("Assignment", back_populates="course", cascade="all, delete-orphan")
 
 
 class Lesson(Base):
@@ -52,9 +55,13 @@ class Lesson(Base):
     id = Column(Integer, primary_key=True)
     course_id = Column(Integer, ForeignKey("courses.id"), nullable=False, index=True)
     title = Column(String, nullable=False)
-    content = Column(Text, default="")
+    content = Column(Text, nullable=False, default="")
     video_url = Column(String, nullable=True)
     position = Column(Integer, nullable=False, default=1)
+    created_at = Column(DateTime, default=utcnow)
+
+    course = relationship("Course", back_populates="lessons")
+    attachments = relationship("Attachment", back_populates="lesson", cascade="all, delete-orphan")
 
 
 class Attachment(Base):
@@ -63,8 +70,11 @@ class Attachment(Base):
     lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable=False, index=True)
     filename = Column(String, nullable=False)
     stored_path = Column(String, nullable=False)
-    content_type = Column(String, default="application/octet-stream")
-    size_bytes = Column(Integer, default=0)
+    content_type = Column(String, nullable=True)
+    size_bytes = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=utcnow)
+
+    lesson = relationship("Lesson", back_populates="attachments")
 
 
 class Enrollment(Base):
@@ -116,27 +126,33 @@ class QuizAttempt(Base):
 
 class Assignment(Base):
     __tablename__ = "assignments"
+
     id = Column(Integer, primary_key=True)
     course_id = Column(Integer, ForeignKey("courses.id"), nullable=False)
     title = Column(String, nullable=False)
-    description = Column(Text, default="")
-    due_date = Column(DateTime, nullable=True)
-    max_score = Column(Integer, default=100)
+    description = Column(Text, nullable=False, default="")
+    due_date = Column(DateTime, nullable=False)  # stored as naive UTC
+    created_at = Column(DateTime, default=utcnow)
+
+    course = relationship("Course", back_populates="assignments")
+    submissions = relationship("Submission", back_populates="assignment", cascade="all, delete-orphan")
 
 
 class Submission(Base):
     __tablename__ = "submissions"
-    __table_args__ = (UniqueConstraint("assignment_id", "student_id"),)
+
     id = Column(Integer, primary_key=True)
     assignment_id = Column(Integer, ForeignKey("assignments.id"), nullable=False)
     student_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    text = Column(Text, nullable=True)
-    file_path = Column(String, nullable=True)
-    filename = Column(String, nullable=True)
+    text_content = Column(Text, nullable=True)
+    file_path = Column(String, nullable=True)  # relative to STORAGE_DIR
+    original_filename = Column(String, nullable=True)
     submitted_at = Column(DateTime, default=utcnow)
-    score = Column(Integer, nullable=True)
+    grade = Column(Float, nullable=True)  # set by grading (separate story)
     feedback = Column(Text, nullable=True)
-    graded_at = Column(DateTime, nullable=True)
+
+    assignment = relationship("Assignment", back_populates="submissions")
+    student = relationship("User")
 
 
 class Certificate(Base):

@@ -8,6 +8,7 @@ from jose import JWTError, jwt
 from .config import settings
 
 ALGORITHM = settings.ALGORITHM
+TOKEN_MINUTES = 8 * 60
 
 
 def hash_password(password: str) -> str:
@@ -33,9 +34,12 @@ def create_access_token(
 
 
 def decode_token(token: str) -> Optional[int]:
-    """Return the user id in the token, or None when invalid/expired."""
+    """Return the user id in a valid token, or None when invalid/expired."""
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
         return int(payload["sub"])
     except (JWTError, KeyError, ValueError):
         return None
+
+
+decode_access_token = decode_token
