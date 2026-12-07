@@ -69,53 +69,6 @@ class Attachment(Base):
     size_bytes = Column(Integer, default=0)
 
 
-class Enrollment(Base):
-    __tablename__ = "enrollments"
-    __table_args__ = (UniqueConstraint("student_id", "course_id"),)
-    id = Column(Integer, primary_key=True)
-    student_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    course_id = Column(Integer, ForeignKey("courses.id"), nullable=False)
-    enrolled_at = Column(DateTime, default=utcnow)
-
-
-class LessonCompletion(Base):
-    __tablename__ = "lesson_completions"
-    __table_args__ = (UniqueConstraint("student_id", "lesson_id"),)
-    id = Column(Integer, primary_key=True)
-    student_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable=False)
-    completed_at = Column(DateTime, default=utcnow)
-
-
-class Quiz(Base):
-    __tablename__ = "quizzes"
-    id = Column(Integer, primary_key=True)
-    course_id = Column(Integer, ForeignKey("courses.id"), nullable=False)
-    lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable=True)
-    title = Column(String, nullable=False)
-
-
-class Question(Base):
-    __tablename__ = "questions"
-    id = Column(Integer, primary_key=True)
-    quiz_id = Column(Integer, ForeignKey("quizzes.id"), nullable=False)
-    text = Column(Text, nullable=False)
-    options = Column(JSON, nullable=False)
-    correct_index = Column(Integer, nullable=False)
-    position = Column(Integer, default=1)
-
-
-class QuizAttempt(Base):
-    __tablename__ = "quiz_attempts"
-    id = Column(Integer, primary_key=True)
-    quiz_id = Column(Integer, ForeignKey("quizzes.id"), nullable=False)
-    student_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    answers = Column(JSON, nullable=False)
-    score = Column(Integer, nullable=False)
-    total = Column(Integer, nullable=False)
-    created_at = Column(DateTime, default=utcnow)
-
-
 class Assignment(Base):
     __tablename__ = "assignments"
     id = Column(Integer, primary_key=True)
@@ -140,7 +93,7 @@ class Submission(Base):
     file_path = Column(String, nullable=True)
     original_filename = Column(String, nullable=True)
     submitted_at = Column(DateTime, default=utcnow)
-    grade = Column(Integer, nullable=True)
+    grade = Column(Float, nullable=True)
     feedback = Column(Text, nullable=True)
 
     assignment = relationship("Assignment", back_populates="submissions")
@@ -206,7 +159,12 @@ class QuizAttempt(Base):
     created_at = Column(DateTime, default=utcnow)
 
     quiz = relationship("Quiz", back_populates="attempts")
+
+
 class Certificate(Base):
     __tablename__ = "certificates"
+    id = Column(Integer, primary_key=True)
+    student_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    course_id = Column(Integer, ForeignKey("courses.id"), nullable=True)
     code = Column(String, unique=True, nullable=False)
     issued_at = Column(DateTime, default=utcnow)
