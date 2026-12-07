@@ -5,11 +5,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import models  # noqa: F401  (registers tables on Base.metadata)
 from .config import settings
 from .database import Base, engine
-from .routers import lessons, progress
+from .routers import courses, lessons, progress
 
 
 def create_app() -> FastAPI:
-    Base.metadata.create_all(bind=engine)
     app = FastAPI(title="LMS API")
     app.add_middleware(
         CORSMiddleware,
@@ -18,6 +17,8 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    Base.metadata.create_all(bind=engine)
+    app.include_router(courses.router, prefix="/api")
     app.include_router(lessons.router, prefix="/api")
     app.include_router(progress.router, prefix="/api")
 

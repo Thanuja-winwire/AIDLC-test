@@ -13,6 +13,7 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 from app import models  # noqa: E402
 from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
+from app.models import Course, User  # noqa: E402
 from app.security import create_access_token, hash_password  # noqa: E402
 
 
@@ -30,34 +31,56 @@ def db_session():
         yield session
     finally:
         session.close()
+        Base.metadata.drop_all(bind=engine)
         engine.dispose()
 
 
 @pytest.fixture()
 def client(db_session):
-    def override():
+    def override_get_db():
         yield db_session
 
-    app.dependency_overrides[get_db] = override
+    app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
 
 
-def _make_user(db, name, email, role):
-    user = models.User(
-        name=name, email=email, password_hash=hash_password("secret123"), role=role
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
+@pytest.fixture()
+def instructor(db_session):
+    user = User(name="Ida Instructor", email="ida@example.com", password_hash="x", role="instructor")
+    db_session.add(user)
+    db_session.commit()
     return user
+
+
+@pytest.fixture()
+def make_course(db_session, instructor):
+    def _make(title, description="", category="General", status="published"):
+        course = Course(
+            title=title,
+            description=description,
+            category=category,
+            status=status,
+            instructor_id=instructor.id,
+        )
+        db_session.add(course)
+        db_session.commit()
+        return course
+
+    return _make
 
 
 @pytest.fixture()
 def make_user(db_session):
     def factory(name="User", email="user@example.com", role="student"):
-        return _make_user(db_session, name, email, role)
+        user = models.User(
+            name=name, email=email, password_hash=hash_password("secret123"), role=role
+        )
+        db_session.add(user)
+        db_session.commit()
+        db_session.refresh(user)
+        return user
 
     return factory
 

@@ -1,29 +1,83 @@
-import { AlertCircle, Inbox, Loader2 } from "lucide-react";
-
-const variants = {
-  primary:
-    "bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-500 disabled:bg-brand-500/50",
-  secondary:
-    "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 focus:ring-brand-500 disabled:opacity-50",
-  success: "bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500 disabled:opacity-60",
-  danger: "bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500 disabled:opacity-60",
-};
-
-export function Button({ variant = "primary", className = "", children, ...props }) {
+export function Spinner({ label = "Loading..." }) {
   return (
-    <button
-      type="button"
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm transition focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
-      {...props}
-    >
-      {children}
-    </button>
+    <div role="status" className="flex flex-col items-center justify-center gap-3 py-16 text-slate-500">
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-brand-600" />
+      <span className="text-sm">{label}</span>
+    </div>
   );
 }
 
-export function Card({ className = "", children, ...props }) {
+export function EmptyState({ title, message, icon: Icon }) {
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white p-6 shadow-sm ${className}`} {...props}>
+    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400" aria-hidden="true">
+        {Icon ? (
+          <Icon size={24} />
+        ) : (
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        )}
+      </div>
+      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+      {message && <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>}
+    </div>
+  );
+}
+
+export function ErrorBanner({ message, onRetry }) {
+  return (
+    <div role="alert" className="flex items-start justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+      <div>
+        <p className="text-sm font-semibold">Something went wrong</p>
+        <p className="mt-0.5 text-sm">{message}</p>
+      </div>
+      {onRetry && (
+        <Button variant="secondary" onClick={onRetry}>
+          Retry
+        </Button>
+      )}
+    </div>
+  );
+}
+
+const badgeTones = {
+  brand: "bg-brand-50 text-brand-700 ring-brand-100",
+  info: "bg-brand-50 text-brand-700 ring-brand-100",
+  neutral: "bg-slate-100 text-slate-700 ring-slate-200",
+  success: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  warning: "bg-amber-50 text-amber-700 ring-amber-200",
+};
+
+export function Badge({ children, tone = "brand" }) {
+  return (
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${badgeTones[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+const buttonVariants = {
+  primary: "bg-brand-600 text-white hover:bg-brand-700 focus-visible:outline-brand-600",
+  secondary: "bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus-visible:outline-slate-400",
+  success: "bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:outline-emerald-600",
+  danger: "bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600",
+};
+
+export function Button({ variant = "primary", className = "", type = "button", ...props }) {
+  return (
+    <button
+      type={type}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${buttonVariants[variant]} ${className}`}
+      {...props}
+    />
+  );
+}
+
+export function Card({ children, className = "", ...props }) {
+  return (
+    <div className={`rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md ${className}`} {...props}>
       {children}
     </div>
   );
@@ -36,67 +90,8 @@ export function Field({ label, id, error, children }) {
         {label}
       </label>
       {children}
-      {error && <p className="text-sm text-rose-600">{error}</p>}
+      {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
-  );
-}
-
-export function Spinner({ label = "Loading" }) {
-  return (
-    <div role="status" className="flex items-center gap-2 text-slate-500">
-      <Loader2 className="animate-spin" size={20} aria-hidden="true" />
-      <span className="text-sm">{label}…</span>
-    </div>
-  );
-}
-
-export function EmptyState({ title, message, icon: Icon = Inbox }) {
-  return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-        <Icon size={24} aria-hidden="true" />
-      </span>
-      <h3>{title}</h3>
-      {message && <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>}
-    </div>
-  );
-}
-
-export function ErrorBanner({ message, onRetry }) {
-  return (
-    <div
-      role="alert"
-      className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800"
-    >
-      <AlertCircle className="mt-0.5 shrink-0" size={20} aria-hidden="true" />
-      <div className="flex-1 text-sm">
-        <p className="font-medium">{message}</p>
-        {onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="mt-2 font-medium underline underline-offset-2 hover:text-rose-900"
-          >
-            Try again
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-const badgeTones = {
-  neutral: "bg-slate-100 text-slate-700",
-  success: "bg-emerald-100 text-emerald-700",
-  info: "bg-brand-100 text-brand-700",
-  warning: "bg-amber-100 text-amber-700",
-};
-
-export function Badge({ tone = "neutral", children }) {
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${badgeTones[tone]}`}>
-      {children}
-    </span>
   );
 }
 
