@@ -1,6 +1,5 @@
-import { TOKEN_KEY } from "./client.js";
-
-// Lessons/attachments API calls (US-4). Uses the shared login token key.
+// Lessons/attachments API calls (US-4). Uses the shared login token, stored under "token".
+const TOKEN_KEY = "token";
 const BASE = "/api";
 
 function authHeaders(extra = {}) {
