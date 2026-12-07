@@ -2,7 +2,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CourseOut(BaseModel):
@@ -58,3 +58,14 @@ class ProgressOut(BaseModel):
 class CompleteOut(BaseModel):
     progress: ProgressOut
     certificate_code: Optional[str] = None
+    content_type: str
+    size_bytes: int
+class LessonCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = ""
+    position: Optional[int] = Field(default=None, ge=1)
+class LessonUpdate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = ""
+    position: Optional[int] = Field(default=None, ge=1)
+    content: str

@@ -7,31 +7,43 @@ export function Spinner({ label = "Loading..." }) {
   );
 }
 
-export function EmptyState({ title, message, icon: Icon }) {
+// `message` (catalog) or children (lessons) supply the body text.
+// `icon` may be a component (e.g. a lucide icon), a ready element, or a string glyph.
+export function EmptyState({ icon, title, message, children }) {
+  const body = message ?? children;
+  const isComponent = typeof icon === "function" || (icon && typeof icon === "object" && "render" in icon);
+  const Icon = isComponent ? icon : null;
   return (
     <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400" aria-hidden="true">
-        {Icon ? (
-          <Icon size={24} />
-        ) : (
-          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        )}
-      </div>
+      {icon && !Icon ? (
+        <div className="mb-4 text-3xl" aria-hidden="true">{icon}</div>
+      ) : (
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400" aria-hidden="true">
+          {Icon ? (
+            <Icon size={24} />
+          ) : (
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          )}
+        </div>
+      )}
       <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      {message && <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>}
+      {body && <p className="mt-1 max-w-sm text-sm text-slate-500">{body}</p>}
     </div>
   );
 }
 
-export function ErrorBanner({ message, onRetry }) {
+// `message` + optional `onRetry` (catalog), or plain children (lessons).
+export function ErrorBanner({ message, onRetry, children }) {
+  const text = message ?? children;
+  if (!text) return null;
   return (
     <div role="alert" className="flex items-start justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
       <div>
         <p className="text-sm font-semibold">Something went wrong</p>
-        <p className="mt-0.5 text-sm">{message}</p>
+        <p className="mt-0.5 text-sm">{text}</p>
       </div>
       {onRetry && (
         <Button variant="secondary" onClick={onRetry}>
@@ -83,7 +95,17 @@ export function Card({ children, className = "", ...props }) {
   );
 }
 
+// With `id`: a label above the control (+ optional error). Without: the label wraps the control.
 export function Field({ label, id, error, children }) {
+  if (!id) {
+    return (
+      <label className="block text-sm font-medium text-slate-700">
+        {label}
+        <div className="mt-1 font-normal">{children}</div>
+        {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      </label>
+    );
+  }
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="block text-sm font-medium text-slate-700">
@@ -109,3 +131,6 @@ export function ProgressBar({ percent = 0 }) {
     </div>
   );
 }
+
+export const inputClass =
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30";

@@ -3,34 +3,30 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from . import models, security
 from .database import get_db
 from .models import Course, Enrollment, User
-from .security import decode_token
 
-bearer = HTTPBearer(auto_error=False)
+_bearer = HTTPBearer(auto_error=False)
 
 
 def get_current_user(
-    creds: HTTPAuthorizationCredentials = Depends(bearer),
+    creds: HTTPAuthorizationCredentials = Depends(_bearer),
     db: Session = Depends(get_db),
-) -> User:
+) -> models.User:
     if creds is None:
         raise HTTPException(status_code=401, detail="Not authenticated")
-    payload = decode_token(creds.credentials)
-    if not payload or "sub" not in payload:
+    user_id = security.decode_token(creds.credentials)
+    user = db.get(models.User, user_id) if user_id else None
+    if user is None or not user.is_active:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
-    user = db.get(User, int(payload["sub"]))
-    if user is None:
-        raise HTTPException(status_code=401, detail="User not found")
-    if not user.is_active:
-        raise HTTPException(status_code=403, detail="Account is deactivated")
     return user
 
 
 def require_roles(*roles: str):
-    def checker(user: User = Depends(get_current_user)) -> User:
+    def checker(user: models.User = Depends(get_current_user)) -> models.User:
         if user.role not in roles:
-            raise HTTPException(status_code=403, detail="Forbidden")
+            raise HTTPException(status_code=403, detail="Not allowed")
         return user
 
     return checker
