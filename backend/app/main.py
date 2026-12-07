@@ -21,12 +21,12 @@ def create_app() -> FastAPI:
     app.include_router(courses.router, prefix="/api")
     app.include_router(lessons.router, prefix="/api")
     app.include_router(progress.router, prefix="/api")
+    app.include_router(assignments.router, prefix="/api")
 
     @app.get("/api/health")
     def health():
         return {"status": "ok"}
 
-    app.include_router(assignments.router, prefix="/api")
     return app
 
 

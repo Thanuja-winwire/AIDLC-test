@@ -6,7 +6,6 @@ from sqlalchemy import (
     Boolean,
     Column,
     DateTime,
-    Float,
     ForeignKey,
     Integer,
     String,
@@ -46,8 +45,7 @@ class Course(Base):
     created_at = Column(DateTime, default=utcnow)
 
     instructor = relationship("User", back_populates="courses")
-    lessons = relationship("Lesson", back_populates="course", cascade="all, delete-orphan")
-    assignments = relationship("Assignment", back_populates="course", cascade="all, delete-orphan")
+    assignments = relationship("Assignment", back_populates="course")
 
 
 class Lesson(Base):
@@ -58,10 +56,6 @@ class Lesson(Base):
     content = Column(Text, nullable=False, default="")
     video_url = Column(String, nullable=True)
     position = Column(Integer, nullable=False, default=1)
-    created_at = Column(DateTime, default=utcnow)
-
-    course = relationship("Course", back_populates="lessons")
-    attachments = relationship("Attachment", back_populates="lesson", cascade="all, delete-orphan")
 
 
 class Attachment(Base):
@@ -71,10 +65,7 @@ class Attachment(Base):
     filename = Column(String, nullable=False)
     stored_path = Column(String, nullable=False)
     content_type = Column(String, nullable=True)
-    size_bytes = Column(Integer, nullable=False, default=0)
-    created_at = Column(DateTime, default=utcnow)
-
-    lesson = relationship("Lesson", back_populates="attachments")
+    size_bytes = Column(Integer, default=0)
 
 
 class Enrollment(Base):
@@ -126,29 +117,29 @@ class QuizAttempt(Base):
 
 class Assignment(Base):
     __tablename__ = "assignments"
-
     id = Column(Integer, primary_key=True)
     course_id = Column(Integer, ForeignKey("courses.id"), nullable=False)
     title = Column(String, nullable=False)
-    description = Column(Text, nullable=False, default="")
-    due_date = Column(DateTime, nullable=False)  # stored as naive UTC
-    created_at = Column(DateTime, default=utcnow)
+    description = Column(Text, default="")
+    due_date = Column(DateTime, nullable=False)
 
     course = relationship("Course", back_populates="assignments")
-    submissions = relationship("Submission", back_populates="assignment", cascade="all, delete-orphan")
+    submissions = relationship(
+        "Submission", back_populates="assignment", cascade="all, delete-orphan"
+    )
 
 
 class Submission(Base):
     __tablename__ = "submissions"
-
+    __table_args__ = (UniqueConstraint("assignment_id", "student_id"),)
     id = Column(Integer, primary_key=True)
     assignment_id = Column(Integer, ForeignKey("assignments.id"), nullable=False)
     student_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     text_content = Column(Text, nullable=True)
-    file_path = Column(String, nullable=True)  # relative to STORAGE_DIR
+    file_path = Column(String, nullable=True)
     original_filename = Column(String, nullable=True)
     submitted_at = Column(DateTime, default=utcnow)
-    grade = Column(Float, nullable=True)  # set by grading (separate story)
+    grade = Column(Integer, nullable=True)
     feedback = Column(Text, nullable=True)
 
     assignment = relationship("Assignment", back_populates="submissions")
