@@ -41,9 +41,6 @@ cd frontend
 npm run dev
 ```
 
-Instructors can open the learner roster for a course they own at `/instructor/courses/<course id>/roster`
-(API: `GET /api/instructor/courses/<course id>/roster`).
-
 ## Test
 
 Backend:
