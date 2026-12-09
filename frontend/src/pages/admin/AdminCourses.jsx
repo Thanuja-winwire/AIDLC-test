@@ -85,10 +85,10 @@ export default function AdminCourses() {
           message={`Delete “${pendingDelete.title}” and its enrollments? This cannot be undone.`}
           confirmLabel="Delete course"
           onCancel={() => setPendingDelete(null)}
-          onConfirm={() => {
+          onConfirm={async () => {
             const id = pendingDelete.id;
             setPendingDelete(null);
-            void run(() => deleteAdminCourse(id));
+            await run(() => deleteAdminCourse(id));
           }}
         />
       )}
