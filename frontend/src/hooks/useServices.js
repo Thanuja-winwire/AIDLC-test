@@ -19,7 +19,7 @@ export default function useServices() {
   }, [])
 
   useEffect(() => {
-    refresh()
+    void refresh()
   }, [refresh])
 
   const createService = async (data) => {
