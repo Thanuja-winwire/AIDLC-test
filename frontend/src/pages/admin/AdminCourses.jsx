@@ -88,7 +88,7 @@ export default function AdminCourses() {
           onConfirm={() => {
             const id = pendingDelete.id;
             setPendingDelete(null);
-            run(() => deleteAdminCourse(id));
+            void run(() => deleteAdminCourse(id));
           }}
         />
       )}
