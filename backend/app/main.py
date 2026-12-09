@@ -9,12 +9,7 @@ from app.core.errors import register_error_handlers
 
 # Feature routers, one per story. A module that does not exist yet (its story
 # is not merged) is skipped; any other import error is raised.
-ROUTER_MODULES = [
-    "app.auth.router",
-    "app.courses.router",
-    "app.certificates.router",
-    "app.instructor.router",
-]
+ROUTER_MODULES = ["app.auth.router", "app.courses.router", "app.certificates.router"]
 
 
 def _include_feature_routers(api: APIRouter) -> None:
