@@ -17,3 +17,13 @@ output "resource_group" {
   value       = aws_resourcegroups_group.project.name
   description = "AWS Resource Group name"
 }
+
+output "app_url" {
+  value       = "http://${aws_eip.server.public_ip}"
+  description = "Address users open"
+}
+
+output "health_check_url" {
+  value       = "http://${aws_eip.server.public_ip}/api/folders"
+  description = "URL the pipeline checks after deploying"
+}
