@@ -26,7 +26,7 @@ function renderViews() {
   $("views").replaceChildren(...views.map(([key, label, ic]) =>
     h("li", {}, h("button", { class: "nav-item" + (current === key ? " active" : ""), type: "button",
       "data-testid": `view-${key}`, "aria-current": current === key ? "page" : null,
-      onclick: () => { setView(key); closeSidebar(); } }, icon(ic, 16), h("span", { class: "label", text: label })))));
+      onclick: () => { void setView(key); closeSidebar(); } }, icon(ic, 16), h("span", { class: "label", text: label })))));
 }
 
 function folderForm(initial, onSubmit, onCancel) {
@@ -60,7 +60,7 @@ function renderFolders() {
     const active = String(state.filters.folder) === String(f.id);
     items.push(h("li", { class: "folder-row", "data-testid": "folder-item" },
       h("button", { class: "nav-item" + (active ? " active" : ""), type: "button", "data-testid": "folder-select",
-        onclick: () => { setFilters({ folder: String(f.id), favorites: false }); closeSidebar(); } },
+        onclick: () => { void setFilters({ folder: String(f.id), favorites: false }); closeSidebar(); } },
         icon("folder", 16), h("span", { class: "label", text: f.name }), h("span", { class: "count", text: f.bookmark_count })),
       h("div", { class: "folder-actions" },
         h("button", { class: "icon-btn", type: "button", "aria-label": `Rename folder ${f.name}`, "data-testid": "folder-rename",
@@ -87,7 +87,7 @@ function renderTags() {
   }
   $("tags").replaceChildren(...state.tags.map((t) =>
     h("button", { class: "tag-btn" + (state.filters.tag === t.name ? " active" : ""), type: "button", "data-testid": "tag-select",
-      onclick: () => { setFilters({ tag: state.filters.tag === t.name ? null : t.name }); closeSidebar(); } },
+      onclick: () => { void setFilters({ tag: state.filters.tag === t.name ? null : t.name }); closeSidebar(); } },
       t.name, h("small", { text: t.usage_count }))));
 }
 
@@ -95,19 +95,19 @@ function renderChips() {
   const f = state.filters, chips = [];
   const chip = (label, onRemove) => h("span", { class: "chip", "data-testid": "filter-chip" }, label,
     h("button", { type: "button", "aria-label": `Remove filter ${label}`, onclick: onRemove, text: "×" }));
-  if (f.q) chips.push(chip(`Search: ${f.q}`, () => { $("search").value = ""; setFilters({ q: "" }); }));
-  if (f.folder === "unfiled") chips.push(chip("Unfiled", () => setFilters({ folder: null })));
+  if (f.q) chips.push(chip(`Search: ${f.q}`, () => { $("search").value = ""; void setFilters({ q: "" }); }));
+  if (f.folder === "unfiled") chips.push(chip("Unfiled", () => { void setFilters({ folder: null }); }));
   else if (f.folder) {
     const folder = state.folders.find((x) => String(x.id) === String(f.folder));
-    chips.push(chip(`Folder: ${folder ? folder.name : f.folder}`, () => setFilters({ folder: null })));
+    chips.push(chip(`Folder: ${folder ? folder.name : f.folder}`, () => { void setFilters({ folder: null }); }));
   }
-  if (f.tag) chips.push(chip(`Tag: ${f.tag}`, () => setFilters({ tag: null })));
-  if (f.favorites) chips.push(chip("Favorites", () => setFilters({ favorites: false })));
+  if (f.tag) chips.push(chip(`Tag: ${f.tag}`, () => { void setFilters({ tag: null }); }));
+  if (f.favorites) chips.push(chip("Favorites", () => { void setFilters({ favorites: false }); }));
   $("chips").replaceChildren(...chips);
 }
 
 const handlers = {
-  onTag: (t) => setFilters({ tag: t }),
+  onTag: (t) => { void setFilters({ tag: t }); },
   onFavorite: async (b) => {
     try { await api.setFavorite(b.id, !b.is_favorite); await refreshAll(); }
     catch (e) { toast(e.message, "error"); }
@@ -140,7 +140,7 @@ function renderContent() {
   if (state.status === "error") return c.replaceChildren(errorState(state.error, loadBookmarks));
   if (!state.bookmarks.length) {
     return c.replaceChildren(emptyState({ filtered: hasFilters(), onAdd: () => openForm(null),
-      onClear: () => { $("search").value = ""; clearFilters(); } }));
+      onClear: () => { $("search").value = ""; void clearFilters(); } }));
   }
   c.replaceChildren(
     h("div", { class: "result-count", "data-testid": "result-count",
@@ -157,10 +157,10 @@ subscribe(render);
 let timer;
 $("search").addEventListener("input", (e) => {
   clearTimeout(timer);
-  timer = setTimeout(() => setFilters({ q: e.target.value.trim() }), 250);
+  timer = setTimeout(() => { void setFilters({ q: e.target.value.trim() }); }, 250);
 });
 $("add-bookmark").addEventListener("click", () => openForm(null));
 $("add-folder").addEventListener("click", () => { addingFolder = true; renderFolders(); });
 $("menu-toggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 
-refreshAll();
+void refreshAll();
