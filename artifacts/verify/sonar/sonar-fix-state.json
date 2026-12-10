@@ -1,0 +1,84 @@
+{
+  "attempts": {},
+  "baseline": {
+    "analysis_id": "63858acd-223d-4e44-ad74-6c1ad6db7c16",
+    "executed_at": "2026-12-10T12:35:03+0000",
+    "issues": [
+      {
+        "id": "SQ-b8d5c92a",
+        "key": "AaJf8y4fPlQKqBwWEMd6",
+        "line": 29,
+        "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+        "must_fix": false,
+        "path": "app/static/js/app.js",
+        "rule": "javascript:S9383",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-b8d5c92a-2",
+        "key": "AaJf8y4fPlQKqBwWEMd7",
+        "line": 63,
+        "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+        "must_fix": false,
+        "path": "app/static/js/app.js",
+        "rule": "javascript:S9383",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-b8d5c92a-3",
+        "key": "AaJf8y4fPlQKqBwWEMd8",
+        "line": 90,
+        "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+        "must_fix": false,
+        "path": "app/static/js/app.js",
+        "rule": "javascript:S9383",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-b8d5c92a-4",
+        "key": "AaJf8y4fPlQKqBwWEMd9",
+        "line": 98,
+        "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+        "must_fix": false,
+        "path": "app/static/js/app.js",
+        "rule": "javascript:S9383",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-b8d5c92a-5",
+        "key": "AaJf8y4fPlQKqBwWEMd-",
+        "line": 143,
+        "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+        "must_fix": false,
+        "path": "app/static/js/app.js",
+        "rule": "javascript:S9383",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-b8d5c92a-6",
+        "key": "AaJf8y4fPlQKqBwWEMd_",
+        "line": 166,
+        "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+        "must_fix": false,
+        "path": "app/static/js/app.js",
+        "rule": "javascript:S9383",
+        "severity": "MEDIUM"
+      }
+    ]
+  },
+  "files": [],
+  "history": [],
+  "requirement_version": 1,
+  "round": 1,
+  "scope": "all",
+  "selected": [
+    "SQ-b8d5c92a",
+    "SQ-b8d5c92a-2",
+    "SQ-b8d5c92a-3",
+    "SQ-b8d5c92a-4",
+    "SQ-b8d5c92a-5",
+    "SQ-b8d5c92a-6"
+  ],
+  "started_at": "2026-12-10T12:37:16.551585+00:00",
+  "status": "fixing"
+}
