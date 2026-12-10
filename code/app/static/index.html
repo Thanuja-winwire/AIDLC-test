@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bookmark Manager</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menu-toggle" aria-label="Toggle sidebar" data-testid="menu-toggle">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
+      <span>Bookmarks</span>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Search title, URL, description or tag" aria-label="Search bookmarks" data-testid="search-input" autocomplete="off">
+    </div>
+    <button class="btn btn-primary" id="add-bookmark" data-testid="add-bookmark-button">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Add bookmark</span>
+    </button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" data-testid="sidebar">
+      <nav aria-label="Views">
+        <ul class="nav-list" id="views"></ul>
+      </nav>
+      <section>
+        <div class="section-head">
+          <h2>Folders</h2>
+          <button class="icon-btn" id="add-folder" aria-label="Add folder" data-testid="add-folder-button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+        <ul class="nav-list" id="folders" data-testid="folder-list"></ul>
+      </section>
+      <section>
+        <div class="section-head"><h2>Tags</h2></div>
+        <div class="tag-cloud" id="tags" data-testid="tag-list"></div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <div class="chips" id="chips" data-testid="filter-chips"></div>
+      <div id="content" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
