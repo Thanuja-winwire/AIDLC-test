@@ -1,0 +1,102 @@
+name: aidlc-verify
+
+on:
+  push:
+    branches: ['aidlc/bookmark-manager']
+    paths: ['artifacts/verify/.aidlc-run-verify']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r code/requirements.txt pytest-cov
+
+      - name: Compile check
+        working-directory: code
+        run: python -m compileall -q app tests
+
+      - name: Run tests with coverage
+        working-directory: code
+        run: |
+          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage
+          python -m pytest -v \
+            --cov=app \
+            --cov-report=term-missing \
+            --cov-report=xml:${{ github.workspace }}/artifacts/verify/coverage/coverage.xml \
+            --cov-report=json:${{ github.workspace }}/artifacts/verify/coverage/coverage.json \
+            --cov-report=html:${{ github.workspace }}/artifacts/verify/coverage/html \
+            --junitxml=${{ github.workspace }}/artifacts/verify/test-results.xml
+
+      - name: SonarQube - create project (if missing)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          SONAR_TOKEN: ${{ secrets.AIDLC_SONAR_TOKEN_90829 }}
+          SONAR_HOST_URL: ${{ vars.AIDLC_SONAR_HOST_URL_90829 }}
+          SONAR_ORG: ${{ vars.AIDLC_SONAR_ORG_90829 }}
+          SONAR_PROJECT_KEY: ${{ vars.AIDLC_SONAR_PROJECT_KEY_90829 }}
+        run: |
+          code=$(curl -sS -o "${{ runner.temp }}/sonar-create.json" -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer $SONAR_TOKEN" \
+            --data-urlencode "organization=$SONAR_ORG" \
+            --data-urlencode "project=$SONAR_PROJECT_KEY" \
+            --data-urlencode "name=$SONAR_PROJECT_KEY" \
+            --data-urlencode "visibility=private" \
+            "$SONAR_HOST_URL/api/projects/create")
+          echo "api/projects/create -> HTTP $code"; cat "${{ runner.temp }}/sonar-create.json"; echo
+
+      - name: SonarQube - scan
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        working-directory: code
+        env:
+          SONAR_TOKEN: ${{ secrets.AIDLC_SONAR_TOKEN_90829 }}
+          SONAR_HOST_URL: ${{ vars.AIDLC_SONAR_HOST_URL_90829 }}
+          SONAR_ORG: ${{ vars.AIDLC_SONAR_ORG_90829 }}
+          SONAR_PROJECT_KEY: ${{ vars.AIDLC_SONAR_PROJECT_KEY_90829 }}
+          SONAR_BRANCH_MODE: ${{ vars.AIDLC_SONAR_BRANCH_MODE_90829 }}
+        run: |
+          MAIN=$(python3 "${{ github.workspace }}/artifacts/verify/sonar/sonar-export.py" --scan-branch || true)
+          pip install pysonar
+          pysonar \
+            --sonar-host-url="$SONAR_HOST_URL" \
+            --sonar-organization="$SONAR_ORG" \
+            --sonar-project-key="$SONAR_PROJECT_KEY" \
+            --sonar-sources=app \
+            --sonar-tests=tests \
+            --sonar-python-coverage-report-paths=${{ github.workspace }}/artifacts/verify/coverage/coverage.xml \
+            --sonar-python-version=3.11 \
+            ${MAIN:+--sonar-branch-name="$MAIN"}
+
+      - name: SonarQube - export results
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          SONAR_TOKEN: ${{ secrets.AIDLC_SONAR_TOKEN_90829 }}
+          SONAR_HOST_URL: ${{ vars.AIDLC_SONAR_HOST_URL_90829 }}
+          SONAR_ORG: ${{ vars.AIDLC_SONAR_ORG_90829 }}
+        run: |
+          python3 artifacts/verify/sonar/sonar-export.py \
+            --report-task "${{ github.workspace }}" \
+            --out artifacts/verify/sonar/sonar-issues.json
+
+      - name: Commit coverage artifacts back to branch
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          git config user.email "aidlc-ci@pipeline"
+          git config user.name "AIDLC CI"
+          git add artifacts/verify/
+          git commit -m "ci: publish verify artifacts [skip ci]" || echo "Nothing to commit"
+          git push origin "HEAD:${{ github.ref_name }}"
