@@ -1,0 +1,90 @@
+[
+  {
+    "type": "aws_eip",
+    "address": "aws_eip.server",
+    "name": "bookmark-manager-90829-server-ip",
+    "purpose": "fixed public address",
+    "id": "eipalloc-08d97ff5e64b2c9b7",
+    "arn": "arn:aws:ec2:us-east-1:869588908060:elastic-ip/eipalloc-08d97ff5e64b2c9b7"
+  },
+  {
+    "type": "aws_iam_instance_profile",
+    "address": "aws_iam_instance_profile.server",
+    "name": "bookmark-manager-90829-server-profile",
+    "purpose": "server instance profile",
+    "id": "bookmark-manager-90829-server-profile",
+    "arn": "arn:aws:iam::869588908060:instance-profile/bookmark-manager-90829-server-profile"
+  },
+  {
+    "type": "aws_iam_role",
+    "address": "aws_iam_role.server",
+    "name": "bookmark-manager-90829-server-role",
+    "purpose": "server role",
+    "id": "bookmark-manager-90829-server-role",
+    "arn": "arn:aws:iam::869588908060:role/bookmark-manager-90829-server-role"
+  },
+  {
+    "type": "aws_instance",
+    "address": "aws_instance.server",
+    "name": "bookmark-manager-90829-server",
+    "purpose": "application server",
+    "id": "i-02b0b25c255876be0",
+    "arn": "arn:aws:ec2:us-east-1:869588908060:instance/i-02b0b25c255876be0"
+  },
+  {
+    "type": "aws_internet_gateway",
+    "address": "aws_internet_gateway.igw",
+    "name": "bookmark-manager-90829-igw",
+    "purpose": "internet access",
+    "id": "igw-09fe18d4a49054541",
+    "arn": "arn:aws:ec2:us-east-1:869588908060:internet-gateway/igw-09fe18d4a49054541"
+  },
+  {
+    "type": "aws_resourcegroups_group",
+    "address": "aws_resourcegroups_group.project",
+    "name": "aidlc-bookmark-manager-90829",
+    "purpose": "resource group",
+    "id": "aidlc-bookmark-manager-90829",
+    "arn": "arn:aws:resource-groups:us-east-1:869588908060:group/aidlc-bookmark-manager-90829"
+  },
+  {
+    "type": "aws_route_table",
+    "address": "aws_route_table.public",
+    "name": "bookmark-manager-90829-public-rt",
+    "purpose": "public routing",
+    "id": "rtb-0f99e7a7bdf79bfe1",
+    "arn": "arn:aws:ec2:us-east-1:869588908060:route-table/rtb-0f99e7a7bdf79bfe1"
+  },
+  {
+    "type": "aws_s3_bucket",
+    "address": "aws_s3_bucket.releases",
+    "name": "bookmark-manager-90829-releases",
+    "purpose": "app package bucket",
+    "id": "bookmark-manager-90829-releases-xhxhk",
+    "arn": "arn:aws:s3:::bookmark-manager-90829-releases-xhxhk"
+  },
+  {
+    "type": "aws_security_group",
+    "address": "aws_security_group.web",
+    "name": "bookmark-manager-90829-web-sg",
+    "purpose": "web firewall",
+    "id": "sg-011491d751969bde6",
+    "arn": "arn:aws:ec2:us-east-1:869588908060:security-group/sg-011491d751969bde6"
+  },
+  {
+    "type": "aws_subnet",
+    "address": "aws_subnet.public_a",
+    "name": "bookmark-manager-90829-public-a",
+    "purpose": "server subnet",
+    "id": "subnet-0a88430e7daec431f",
+    "arn": "arn:aws:ec2:us-east-1:869588908060:subnet/subnet-0a88430e7daec431f"
+  },
+  {
+    "type": "aws_vpc",
+    "address": "aws_vpc.main",
+    "name": "bookmark-manager-90829-vpc",
+    "purpose": "network",
+    "id": "vpc-01775abc8b24fe0a2",
+    "arn": "arn:aws:ec2:us-east-1:869588908060:vpc/vpc-01775abc8b24fe0a2"
+  }
+]

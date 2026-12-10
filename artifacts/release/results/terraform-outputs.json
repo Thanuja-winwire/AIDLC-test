@@ -1,0 +1,22 @@
+{
+  "instance_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "i-02b0b25c255876be0"
+  },
+  "public_ip": {
+    "sensitive": false,
+    "type": "string",
+    "value": "34.193.62.32"
+  },
+  "releases_bucket": {
+    "sensitive": false,
+    "type": "string",
+    "value": "bookmark-manager-90829-releases-xhxhk"
+  },
+  "resource_group": {
+    "sensitive": false,
+    "type": "string",
+    "value": "aidlc-bookmark-manager-90829"
+  }
+}
