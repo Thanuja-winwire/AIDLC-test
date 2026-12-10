@@ -1,5 +1,12 @@
 {
-  "attempts": {},
+  "attempts": {
+    "SQ-b8d5c92a": 1,
+    "SQ-b8d5c92a-2": 1,
+    "SQ-b8d5c92a-3": 1,
+    "SQ-b8d5c92a-4": 1,
+    "SQ-b8d5c92a-5": 1,
+    "SQ-b8d5c92a-6": 1
+  },
   "baseline": {
     "analysis_id": "63858acd-223d-4e44-ad74-6c1ad6db7c16",
     "executed_at": "2026-12-10T12:35:03+0000",
@@ -66,7 +73,9 @@
       }
     ]
   },
-  "files": [],
+  "files": [
+    "code/app/static/js/app.js"
+  ],
   "history": [],
   "requirement_version": 1,
   "round": 1,
@@ -80,5 +89,5 @@
     "SQ-b8d5c92a-6"
   ],
   "started_at": "2026-12-10T12:37:16.551585+00:00",
-  "status": "fixing"
+  "status": "awaiting_review"
 }
