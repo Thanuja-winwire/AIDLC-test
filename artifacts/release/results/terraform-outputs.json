@@ -1,4 +1,14 @@
 {
+  "app_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "http://34.193.62.32"
+  },
+  "health_check_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "http://34.193.62.32/api/folders"
+  },
   "instance_id": {
     "sensitive": false,
     "type": "string",
