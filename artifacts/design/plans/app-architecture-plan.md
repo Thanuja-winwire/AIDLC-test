@@ -3,12 +3,12 @@
 Scope: single unit `bookmark-manager` (Python REST API + SQLite + static web UI), covering FR-1 to FR-12 and US-1 to US-8.
 
 ## Plan Checklist
-- [ ] Generate components.md
-- [ ] Generate component-methods.md
-- [ ] Generate services.md
-- [ ] Generate component-dependency.md
-- [ ] Generate app-architecture.md (consolidated)
-- [ ] Validate completeness and consistency
+- [x] Generate components.md
+- [x] Generate component-methods.md
+- [x] Generate services.md
+- [x] Generate component-dependency.md
+- [x] Generate app-architecture.md (consolidated)
+- [x] Validate completeness and consistency
 
 ## Questions
 
