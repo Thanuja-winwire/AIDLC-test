@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
@@ -8,6 +9,10 @@ from app.database import Base
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def new_stable_id() -> str:
+    return str(uuid.uuid4())
 
 
 class User(Base):
@@ -56,6 +61,8 @@ class Option(Base):
     __tablename__ = "options"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # Permanent identity, never changed; lets versions match the same option across restores.
+    stable_id: Mapped[str] = mapped_column(String(36), default=new_stable_id, index=True)
     decision_id: Mapped[int] = mapped_column(ForeignKey("decisions.id"), index=True)
     name: Mapped[str] = mapped_column(String(200))
     notes: Mapped[str] = mapped_column(Text, default="")

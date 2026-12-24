@@ -60,15 +60,26 @@ def max_version_number(db: Session, decision_id: int) -> int:
     )
 
 
-def list_versions(db: Session, decision_id: int) -> list[DecisionVersion]:
-    """Newest first (BR-41)."""
-    return list(
-        db.scalars(
-            select(DecisionVersion)
-            .where(DecisionVersion.decision_id == decision_id)
-            .order_by(DecisionVersion.version_number.desc())
-        )
+def count_versions(db: Session, decision_id: int) -> int:
+    return db.scalar(
+        select(func.count()).select_from(DecisionVersion).where(DecisionVersion.decision_id == decision_id)
     )
+
+
+def list_versions(
+    db: Session, decision_id: int, limit: int | None = None, offset: int = 0
+) -> list[DecisionVersion]:
+    """Newest first (BR-41). No limit means everything (v2 behaviour)."""
+    stmt = (
+        select(DecisionVersion)
+        .where(DecisionVersion.decision_id == decision_id)
+        .order_by(DecisionVersion.version_number.desc())
+    )
+    if offset:
+        stmt = stmt.offset(offset)
+    if limit is not None:
+        stmt = stmt.limit(limit)
+    return list(db.scalars(stmt))
 
 
 def get_version(db: Session, decision_id: int, version_number: int) -> DecisionVersion | None:
