@@ -9,6 +9,9 @@ export class ApiError extends Error {
     this.status = status;
     this.fields = fields;
   }
+  get isConflict() {
+    return this.status === 409;
+  }
 }
 
 let onUnauthorized = () => {};
@@ -18,7 +21,8 @@ export const setUnauthorizedHandler = (fn) => (onUnauthorized = fn);
 const SAFE_PATH = /^\/[\w\-/]*(\?[\w\-=&%.+]*)?$/;
 const seg = (v) => encodeURIComponent(String(v));
 
-async function request(method, path, body) {
+// Returns { data, headers }. `request` below keeps the original "data only" contract.
+async function requestFull(method, path, body) {
   if (!SAFE_PATH.test(path) || path.includes("//") || path.includes("..")) {
     throw new ApiError(0, "Invalid request path.");
   }
@@ -31,14 +35,16 @@ async function request(method, path, body) {
   } catch {
     throw new ApiError(0, "Cannot reach the server. Check your connection and try again.");
   }
-  if (res.status === 204) return null;
+  if (res.status === 204) return { data: null, headers: res.headers };
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && token) onUnauthorized();
     throw new ApiError(res.status, data.detail || "Something went wrong", data.fields || {});
   }
-  return data;
+  return { data, headers: res.headers };
 }
+
+const request = async (method, path, body) => (await requestFull(method, path, body)).data;
 
 export const api = {
   register: (email, password) => request("POST", "/auth/register", { email, password }),
@@ -64,6 +70,20 @@ export const api = {
   deleteItem: (iid) => request("DELETE", `/items/${seg(iid)}`),
   saveOutcome: (id, note, rating) => request("PUT", `/decisions/${seg(id)}/outcome`, { note, rating }),
   listVersions: (id) => request("GET", `/decisions/${seg(id)}/versions`),
+  // Paged list: { items, total } (total comes from the X-Total-Count header).
+  listVersionsPage: async (id, { limit = 20, offset = 0 } = {}) => {
+    const qs = `?limit=${Number(limit)}&offset=${Number(offset)}`;
+    const { data, headers } = await requestFull("GET", `/decisions/${seg(id)}/versions${qs}`);
+    const header = headers && headers.get ? headers.get("X-Total-Count") : null;
+    const total = header !== null && header !== "" && !Number.isNaN(Number(header)) ? Number(header) : data.length + offset;
+    return { items: data, total };
+  },
   getVersion: (id, n) => request("GET", `/decisions/${seg(id)}/versions/${seg(n)}`),
-  restoreVersion: (id, n) => request("POST", `/decisions/${seg(id)}/versions/${seg(n)}/restore`),
+  // expectedVersion (optional) makes the server reject the restore with 409 if the decision moved on.
+  restoreVersion: (id, n, expectedVersion) =>
+    request(
+      "POST",
+      `/decisions/${seg(id)}/versions/${seg(n)}/restore`,
+      expectedVersion === undefined || expectedVersion === null ? undefined : { expected_version: expectedVersion }
+    ),
 };
