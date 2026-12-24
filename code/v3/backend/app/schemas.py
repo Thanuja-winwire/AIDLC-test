@@ -1,7 +1,7 @@
 import re
 from typing import Literal, Optional
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$")
 
@@ -165,3 +165,9 @@ class OutcomeIn(BaseModel):
     @classmethod
     def _note(cls, v):
         return clean(v, "Outcome note", 2000, True)
+
+
+class RestoreIn(BaseModel):
+    """Optional body for restore (v3). Omitting it behaves as in v2."""
+
+    expected_version: Optional[int] = Field(default=None, ge=1)
