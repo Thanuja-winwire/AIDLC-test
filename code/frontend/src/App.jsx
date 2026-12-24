@@ -14,6 +14,22 @@ function useHashRoute() {
   return hash;
 }
 
+function NotFoundPage({ path }) {
+  return (
+    <section
+      data-testid="not-found"
+      style={{ textAlign: "center", padding: "72px 16px", maxWidth: 480, margin: "0 auto" }}
+    >
+      <div style={{ fontSize: 56, fontWeight: 700, lineHeight: 1, opacity: 0.25 }} aria-hidden="true">404</div>
+      <h1 style={{ margin: "16px 0 8px" }}>Page not found</h1>
+      <p className="muted" style={{ marginBottom: 24 }}>
+        We couldn't find anything at <code>{path}</code>. The link may be broken or the page may have moved.
+      </p>
+      <a className="btn btn-primary" href="#/" data-testid="not-found-home">Back to my decisions</a>
+    </section>
+  );
+}
+
 export default function App() {
   const { user, loading, logout } = useAuth();
   const hash = useHashRoute();
@@ -27,7 +43,15 @@ export default function App() {
   }
   if (!user) return <AuthPage />;
 
-  const match = hash.match(/^#\/decisions\/(\d+)/);
+  // Strip any query string, and a trailing slash, before matching.
+  const path = hash.replace(/^#/, "").split("?")[0].replace(/(.)\/+$/, "$1") || "/";
+  const match = path.match(/^\/decisions\/(\d+)$/);
+
+  let page;
+  if (path === "/") page = <DecisionListPage />;
+  else if (match) page = <DecisionEditorPage key={match[1]} id={Number(match[1])} />;
+  else page = <NotFoundPage path={hash} />;
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -39,9 +63,7 @@ export default function App() {
           <button className="btn btn-ghost" onClick={logout} data-testid="logout-btn">Sign out</button>
         </div>
       </header>
-      <main className="container">
-        {match ? <DecisionEditorPage key={match[1]} id={Number(match[1])} /> : <DecisionListPage />}
-      </main>
+      <main className="container">{page}</main>
     </div>
   );
 }
