@@ -1,7 +1,7 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Decision, Option, ProCon, User
+from app.models import Decision, DecisionVersion, Option, ProCon, User
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
@@ -48,4 +48,32 @@ def get_item(db: Session, owner_id: int, item_id: int) -> ProCon | None:
         .join(Option, ProCon.option_id == Option.id)
         .join(Decision, Option.decision_id == Decision.id)
         .where(ProCon.id == item_id, Decision.owner_id == owner_id)
+    )
+
+
+# ---------- versions (read-only queries; versions are append-only, BR-34) ----------
+def max_version_number(db: Session, decision_id: int) -> int:
+    return db.scalar(
+        select(func.coalesce(func.max(DecisionVersion.version_number), 0)).where(
+            DecisionVersion.decision_id == decision_id
+        )
+    )
+
+
+def list_versions(db: Session, decision_id: int) -> list[DecisionVersion]:
+    """Newest first (BR-41)."""
+    return list(
+        db.scalars(
+            select(DecisionVersion)
+            .where(DecisionVersion.decision_id == decision_id)
+            .order_by(DecisionVersion.version_number.desc())
+        )
+    )
+
+
+def get_version(db: Session, decision_id: int, version_number: int) -> DecisionVersion | None:
+    return db.scalar(
+        select(DecisionVersion).where(
+            DecisionVersion.decision_id == decision_id, DecisionVersion.version_number == version_number
+        )
     )

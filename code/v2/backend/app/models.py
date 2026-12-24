@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -37,6 +37,12 @@ class Decision(Base):
     )
     outcome: Mapped["Outcome | None"] = relationship(
         back_populates="decision", cascade="all, delete-orphan", uselist=False
+    )
+    # BR-9 / BR-34: versions are removed only when the whole decision is deleted.
+    versions: Mapped[list["DecisionVersion"]] = relationship(
+        back_populates="decision",
+        cascade="all, delete-orphan",
+        order_by="DecisionVersion.version_number",
     )
 
     @property
@@ -83,3 +89,22 @@ class Outcome(Base):
     reviewed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
     decision: Mapped[Decision] = relationship(back_populates="outcome")
+
+
+class DecisionVersion(Base):
+    """Immutable, append-only snapshot of a decision (BR-29, BR-34)."""
+
+    __tablename__ = "decision_versions"
+    __table_args__ = (UniqueConstraint("decision_id", "version_number", name="uq_decision_version"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    decision_id: Mapped[int] = mapped_column(ForeignKey("decisions.id"), index=True)
+    version_number: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    author_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    change_summary: Mapped[str] = mapped_column(String(500))
+    restored_from: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+
+    decision: Mapped[Decision] = relationship(back_populates="versions")
+    author: Mapped[User] = relationship()
