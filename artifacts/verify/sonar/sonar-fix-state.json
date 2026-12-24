@@ -1,0 +1,161 @@
+{
+  "attempts": {},
+  "baseline": {
+    "analysis_id": "5873160b-2c0a-4aa2-b669-2e7ae0f6e066",
+    "executed_at": "2026-12-24T06:01:12+0000",
+    "issues": [
+      {
+        "id": "SQ-be7953a5",
+        "key": "AaKmnrkRz5G4CprIt34j",
+        "line": 23,
+        "message": "Client-Side Request Forgery via unsanitized user input",
+        "must_fix": true,
+        "path": "frontend/src/api.js",
+        "rule": "jssecurity:S8476",
+        "severity": "HIGH"
+      },
+      {
+        "id": "SQ-4f2ce6b6",
+        "key": "AaKmnrj7z5G4CprIt34X",
+        "line": 6,
+        "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+        "must_fix": false,
+        "path": "backend/app/schemas.py",
+        "rule": "python:S8786",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-d6432f74",
+        "key": "AaKmnrkQz5G4CprIt34i",
+        "line": 47,
+        "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+        "must_fix": false,
+        "path": "frontend/src/App.jsx",
+        "rule": "javascript:S8786",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-5787cbef",
+        "key": "AaKmnrkNz5G4CprIt34d",
+        "line": 19,
+        "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator. A rejection handler that is not a function will be ignored.",
+        "must_fix": false,
+        "path": "frontend/src/auth.jsx",
+        "rule": "javascript:S9383",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-aa39540c",
+        "key": "AaKmnrkLz5G4CprIt34Z",
+        "line": 11,
+        "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+        "must_fix": false,
+        "path": "frontend/src/components/ConfirmDialog.jsx",
+        "rule": "javascript:S6848",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-fe6265af",
+        "key": "AaKmnrkMz5G4CprIt34a",
+        "line": 27,
+        "message": "Avoid non-native interactive elements. If using native HTML is not possible, add an appropriate role and support for tabbing, mouse, keyboard, and touch inputs to an interactive content element.",
+        "must_fix": false,
+        "path": "frontend/src/components/FinalizeDialog.jsx",
+        "rule": "javascript:S6848",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-6eb83900",
+        "key": "AaKmnrkMz5G4CprIt34b",
+        "line": 55,
+        "message": "Add an explicit \"type\" attribute to this button.",
+        "must_fix": false,
+        "path": "frontend/src/components/FinalizeDialog.jsx",
+        "rule": "javascript:S9011",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-34b4829e",
+        "key": "AaKmnrkNz5G4CprIt34c",
+        "line": 96,
+        "message": "Add an explicit \"type\" attribute to this button.",
+        "must_fix": false,
+        "path": "frontend/src/components/OptionCard.jsx",
+        "rule": "javascript:S9011",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-17520179",
+        "key": "AaKmnrkKz5G4CprIt34Y",
+        "line": 62,
+        "message": "Add an explicit \"type\" attribute to this button.",
+        "must_fix": false,
+        "path": "frontend/src/components/OutcomeForm.jsx",
+        "rule": "javascript:S9011",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-c9ad9a1d",
+        "key": "AaKmnrkPz5G4CprIt34g",
+        "line": 60,
+        "message": "Add an explicit \"type\" attribute to this button.",
+        "must_fix": false,
+        "path": "frontend/src/pages/AuthPage.jsx",
+        "rule": "javascript:S9011",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-da6a474f",
+        "key": "AaKmnrkQz5G4CprIt34h",
+        "line": 154,
+        "message": "Add an explicit \"type\" attribute to this button.",
+        "must_fix": false,
+        "path": "frontend/src/pages/DecisionEditorPage.jsx",
+        "rule": "javascript:S9011",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-a48a79a5",
+        "key": "AaKmnrkOz5G4CprIt34e",
+        "line": 66,
+        "message": "Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users.",
+        "must_fix": false,
+        "path": "frontend/src/pages/DecisionListPage.jsx",
+        "rule": "javascript:S9379",
+        "severity": "MEDIUM"
+      },
+      {
+        "id": "SQ-c3d547a8",
+        "key": "AaKmnrkOz5G4CprIt34f",
+        "line": 72,
+        "message": "Add an explicit \"type\" attribute to this button.",
+        "must_fix": false,
+        "path": "frontend/src/pages/DecisionListPage.jsx",
+        "rule": "javascript:S9011",
+        "severity": "MEDIUM"
+      }
+    ]
+  },
+  "files": [],
+  "history": [],
+  "requirement_version": 1,
+  "round": 1,
+  "scope": "all",
+  "selected": [
+    "SQ-be7953a5",
+    "SQ-4f2ce6b6",
+    "SQ-d6432f74",
+    "SQ-5787cbef",
+    "SQ-aa39540c",
+    "SQ-fe6265af",
+    "SQ-6eb83900",
+    "SQ-34b4829e",
+    "SQ-17520179",
+    "SQ-c9ad9a1d",
+    "SQ-da6a474f",
+    "SQ-a48a79a5",
+    "SQ-c3d547a8"
+  ],
+  "started_at": "2026-12-24T06:06:54.667821+00:00",
+  "status": "fixing"
+}
