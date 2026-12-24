@@ -48,3 +48,4 @@ See the table in `build/decision-journal/code/file-story-map-3.md` (20 files: 13
 | code/v3/frontend/src/components/RestoreDialog.jsx | US-13 Restore a version (FR-15) |
 | code/v3/frontend/src/styles.css | US-11 Version history and attribution (FR-11, FR-14); US-13 Restore a version (FR-15) |
 | code/v3/README.md | US-10 Automatic versioning (FR-10, FR-13, FR-17); US-11 Version history and attribution (FR-11, FR-14); US-12 Compare versions (FR-12); US-13 Restore a version (FR-15) |
+- [x] Step 3 – Frontend (api.js, diff.js, VersionHistoryPage.jsx, VersionViewerPage.jsx, RestoreDialog.jsx, styles.css) written.
