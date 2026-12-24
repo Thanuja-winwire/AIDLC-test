@@ -24,24 +24,24 @@ jobs:
           node-version: '20'
 
       - name: Install backend dependencies
-        run: pip install -r code/v2/backend/requirements.txt pytest-cov
+        run: pip install -r code/v3/backend/requirements.txt pytest-cov
 
       - name: Backend compile gate
-        working-directory: code/v2/backend
+        working-directory: code/v3/backend
         run: python -m compileall app tests
 
       - name: Run backend tests with coverage
-        working-directory: code/v2/backend
+        working-directory: code/v3/backend
         run: |
-          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage-2/backend
-          pytest -v             --cov=app             --cov-report=term             --cov-report=xml:${{ github.workspace }}/artifacts/verify/coverage-2/backend/coverage.xml             --cov-report=json:${{ github.workspace }}/artifacts/verify/coverage-2/backend/coverage.json             --cov-report=html:${{ github.workspace }}/artifacts/verify/coverage-2/backend/html             --junitxml=${{ github.workspace }}/artifacts/verify/test-results-2.xml
+          mkdir -p ${{ github.workspace }}/artifacts/verify/coverage-3/backend
+          pytest -v             --cov=app             --cov-report=term             --cov-report=xml:${{ github.workspace }}/artifacts/verify/coverage-3/backend/coverage.xml             --cov-report=json:${{ github.workspace }}/artifacts/verify/coverage-3/backend/coverage.json             --cov-report=html:${{ github.workspace }}/artifacts/verify/coverage-3/backend/html             --junitxml=${{ github.workspace }}/artifacts/verify/test-results-3.xml
 
       - name: Frontend install
-        working-directory: code/v2/frontend
+        working-directory: code/v3/frontend
         run: npm install
 
       - name: Frontend build gate
-        working-directory: code/v2/frontend
+        working-directory: code/v3/frontend
         run: npm run build
 
       - name: SonarQube - create project (if missing)
@@ -59,7 +59,7 @@ jobs:
       - name: SonarQube - scan
         if: ${{ !cancelled() }}
         continue-on-error: true
-        working-directory: code/v2
+        working-directory: code/v3
         env:
           SONAR_TOKEN: ${{ secrets.AIDLC_SONAR_TOKEN_86125 }}
           SONAR_HOST_URL: ${{ vars.AIDLC_SONAR_HOST_URL_86125 }}
@@ -68,7 +68,7 @@ jobs:
           SONAR_BRANCH_MODE: ${{ vars.AIDLC_SONAR_BRANCH_MODE_86125 }}
         run: |
           MAIN=$(python3 "${{ github.workspace }}/artifacts/verify/sonar/sonar-export.py" --scan-branch || true)
-          npx --yes @sonar/scan@5.0.2             -Dsonar.host.url="$SONAR_HOST_URL"             -Dsonar.organization="$SONAR_ORG"             -Dsonar.projectKey="$SONAR_PROJECT_KEY"             -Dsonar.sources=backend/app,frontend/src             -Dsonar.tests=backend/tests             -Dsonar.exclusions="**/node_modules/**,**/dist/**,**/build/**,**/coverage/**"             -Dsonar.python.version=3.11             -Dsonar.python.coverage.reportPaths=${{ github.workspace }}/artifacts/verify/coverage-2/backend/coverage.xml             ${MAIN:+-Dsonar.branch.name="$MAIN"}
+          npx --yes @sonar/scan@5.0.2             -Dsonar.host.url="$SONAR_HOST_URL"             -Dsonar.organization="$SONAR_ORG"             -Dsonar.projectKey="$SONAR_PROJECT_KEY"             -Dsonar.sources=backend/app,frontend/src             -Dsonar.tests=backend/tests             -Dsonar.exclusions="**/node_modules/**,**/dist/**,**/build/**,**/coverage/**"             -Dsonar.python.version=3.11             -Dsonar.python.coverage.reportPaths=${{ github.workspace }}/artifacts/verify/coverage-3/backend/coverage.xml             ${MAIN:+-Dsonar.branch.name="$MAIN"}
 
       - name: SonarQube - export results
         if: ${{ !cancelled() }}
@@ -78,7 +78,7 @@ jobs:
           SONAR_HOST_URL: ${{ vars.AIDLC_SONAR_HOST_URL_86125 }}
           SONAR_ORG: ${{ vars.AIDLC_SONAR_ORG_86125 }}
         run: |
-          python3 artifacts/verify/sonar/sonar-export.py             --report-task "${{ github.workspace }}"             --out artifacts/verify/sonar/sonar-issues-2.json
+          python3 artifacts/verify/sonar/sonar-export.py             --report-task "${{ github.workspace }}"             --out artifacts/verify/sonar/sonar-issues-3.json
 
       - name: Commit coverage artifacts back to branch
         if: ${{ !cancelled() }}
