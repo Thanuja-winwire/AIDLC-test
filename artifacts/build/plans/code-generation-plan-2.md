@@ -45,3 +45,4 @@ Built incrementally in `code/v2/`, which starts as a copy of version 1. Only the
 | code/v2/README.md | US-10 Automatic versioning (FR-10, FR-13, FR-17); US-11 Version history and attribution (FR-11, FR-14); US-12 Compare versions (FR-12); US-13 Restore a version (FR-15); US-14 Deleting a decision removes its history (FR-16) |
 
 Total planned code files: 22 (8 backend, 13 frontend, 1 README). The row count above is 22.
+- [x] **Step 4 – Documentation**: README updated for versioning and the new endpoints, plus the unit summary (`build/decision-journal/docs/code-summary-2.md`).
