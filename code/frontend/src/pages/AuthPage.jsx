@@ -57,7 +57,7 @@ export default function AuthPage() {
             : mode === "register" && <small className="muted">At least 8 characters.</small>}
         </label>
 
-        <button className="btn btn-primary btn-block" disabled={busy} data-testid="auth-submit">
+        <button type="submit" className="btn btn-primary btn-block" disabled={busy} data-testid="auth-submit">
           {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
         </button>
         <button type="button" className="btn btn-link" data-testid="auth-toggle"

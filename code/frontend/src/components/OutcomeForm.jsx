@@ -33,7 +33,7 @@ export default function OutcomeForm({ outcome, onSave }) {
       <div className="card outcome" data-testid="outcome-view">
         <div className="section-head">
           <h3>Outcome</h3>
-          <button className="btn btn-secondary btn-sm" onClick={() => setEditing(true)} data-testid="outcome-edit">Edit</button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing(true)} data-testid="outcome-edit">Edit</button>
         </div>
         <p><span className={`chip chip-${outcome.rating}`}>{RATINGS.find((r) => r.v === outcome.rating)?.label}</span></p>
         <p>{outcome.note}</p>
@@ -59,7 +59,7 @@ export default function OutcomeForm({ outcome, onSave }) {
       {err && <small className="field-error">{err}</small>}
       <div className="row-end">
         {outcome && <button type="button" className="btn btn-secondary" onClick={() => setEditing(false)}>Cancel</button>}
-        <button className="btn btn-primary" disabled={busy} data-testid="outcome-save">{busy ? "Saving…" : "Save outcome"}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy} data-testid="outcome-save">{busy ? "Saving…" : "Save outcome"}</button>
       </div>
     </form>
   );

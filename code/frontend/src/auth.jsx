@@ -16,7 +16,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setUnauthorizedHandler(logout);
     if (!getToken()) return;
-    api.me().then(setUser).catch(logout).finally(() => setLoading(false));
+    void api.me().then(setUser).catch(logout).finally(() => setLoading(false));
   }, [logout]);
 
   const authenticate = async (mode, email, password) => {
