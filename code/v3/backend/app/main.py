@@ -19,7 +19,11 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Decision Journal", lifespan=lifespan)
 app.add_middleware(
-    CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"]
+    CORSMiddleware,
+    allow_origins=config.CORS_ORIGINS,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["X-Total-Count"],
 )
 
 

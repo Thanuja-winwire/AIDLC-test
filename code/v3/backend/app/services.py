@@ -2,7 +2,10 @@
 
 Versioning (BR-27..BR-35): significant changes record one DecisionVersion in the
 same transaction as the change, and the service commits exactly once.
+
+v3: a race on version numbers (unique constraint) is rolled back and reported as 409.
 """
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import repositories as repo
@@ -10,6 +13,8 @@ from app import versioning
 from app.models import Decision, Option, Outcome, ProCon, User, utcnow
 from app.scoring import rank_scores, score_items
 from app.security import create_token, hash_password, verify_password
+
+CONFLICT_MESSAGE = "This decision was changed by another request. Reload and try again."
 
 
 class ServiceError(Exception):
@@ -21,6 +26,12 @@ class ServiceError(Exception):
 
 def _iso(dt):
     return dt.isoformat() + "Z" if dt else None
+
+
+def conflict(db: Session) -> ServiceError:
+    """Roll the session back and build the 409 for a lost race."""
+    db.rollback()
+    return ServiceError(409, CONFLICT_MESSAGE)
 
 
 # ---------- auth ----------
@@ -126,13 +137,19 @@ def _require_draft(d: Decision):
 
 def _begin_versioned(db: Session, d: Decision) -> dict:
     """Baseline pre-versioning decisions, then return the pre-change snapshot."""
-    versioning.ensure_baseline(db, d)
+    try:
+        versioning.ensure_baseline(db, d)
+    except IntegrityError:
+        raise conflict(db)
     return versioning.snapshot(d)
 
 
 def _commit_versioned(db: Session, d: Decision, uid: int, before: dict) -> dict:
-    versioning.record_if_changed(db, d, uid, before)
-    db.commit()
+    try:
+        versioning.record_if_changed(db, d, uid, before)
+        db.commit()
+    except IntegrityError:
+        raise conflict(db)
     db.refresh(d)
     return detail(d)
 
@@ -148,9 +165,12 @@ def list_decisions(db, uid, status: str | None, q: str | None) -> list[dict]:
 def create_decision(db, uid, title, description) -> dict:
     d = Decision(owner_id=uid, title=title, description=description, status="Draft")
     db.add(d)
-    db.flush()
-    versioning.record_version(db, d, uid, "Decision created")  # version 1
-    db.commit()
+    try:
+        db.flush()
+        versioning.record_version(db, d, uid, "Decision created")  # version 1
+        db.commit()
+    except IntegrityError:
+        raise conflict(db)
     db.refresh(d)
     return detail(d)
 
