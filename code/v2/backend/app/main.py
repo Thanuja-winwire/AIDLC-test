@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app import config
 from app.database import init_db
-from app.routers import auth, decisions, options, outcomes
+from app.routers import auth, decisions, options, outcomes, versions
 from app.services import ServiceError
 
 
@@ -45,5 +45,5 @@ def health():
     return {"status": "ok"}
 
 
-for r in (auth.router, decisions.router, options.router, outcomes.router):
+for r in (auth.router, decisions.router, options.router, outcomes.router, versions.router):
     app.include_router(r)

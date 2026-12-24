@@ -1,7 +1,12 @@
-"""Owner-scoped business logic. Every lookup is filtered by owner (BR-4)."""
+"""Owner-scoped business logic. Every lookup is filtered by owner (BR-4).
+
+Versioning (BR-27..BR-35): significant changes record one DecisionVersion in the
+same transaction as the change, and the service commits exactly once.
+"""
 from sqlalchemy.orm import Session
 
 from app import repositories as repo
+from app import versioning
 from app.models import Decision, Option, Outcome, ProCon, User, utcnow
 from app.scoring import rank_scores, score_items
 from app.security import create_token, hash_password, verify_password
@@ -119,6 +124,19 @@ def _require_draft(d: Decision):
         raise ServiceError(409, "This decision is already decided, so its options and pros/cons are locked.")
 
 
+def _begin_versioned(db: Session, d: Decision) -> dict:
+    """Baseline pre-versioning decisions, then return the pre-change snapshot."""
+    versioning.ensure_baseline(db, d)
+    return versioning.snapshot(d)
+
+
+def _commit_versioned(db: Session, d: Decision, uid: int, before: dict) -> dict:
+    versioning.record_if_changed(db, d, uid, before)
+    db.commit()
+    db.refresh(d)
+    return detail(d)
+
+
 # ---------- decisions ----------
 def list_decisions(db, uid, status: str | None, q: str | None) -> list[dict]:
     rows = repo.list_decisions(db, uid, q.strip() if q else None)
@@ -128,7 +146,12 @@ def list_decisions(db, uid, status: str | None, q: str | None) -> list[dict]:
 
 
 def create_decision(db, uid, title, description) -> dict:
-    d = repo.add(db, Decision(owner_id=uid, title=title, description=description, status="Draft"))
+    d = Decision(owner_id=uid, title=title, description=description, status="Draft")
+    db.add(d)
+    db.flush()
+    versioning.record_version(db, d, uid, "Decision created")  # version 1
+    db.commit()
+    db.refresh(d)
     return detail(d)
 
 
@@ -138,16 +161,22 @@ def get_decision(db, uid, decision_id) -> dict:
 
 def update_decision(db, uid, decision_id, title, description) -> dict:
     d = _decision(db, uid, decision_id)
+    changed = (title is not None and title != d.title) or (
+        description is not None and description != d.description
+    )
+    before = _begin_versioned(db, d) if changed else None
     if title is not None:
         d.title = title
     if description is not None:
         d.description = description
-    db.commit()
-    return detail(d)
+    if before is None:
+        db.commit()
+        return detail(d)
+    return _commit_versioned(db, d, uid, before)
 
 
 def delete_decision(db, uid, decision_id) -> None:
-    repo.delete(db, _decision(db, uid, decision_id))  # BR-9 cascade
+    repo.delete(db, _decision(db, uid, decision_id))  # BR-9 / BR-42 cascade incl. versions
 
 
 def finalize(db, uid, decision_id, option_id, rationale) -> dict:
@@ -158,22 +187,22 @@ def finalize(db, uid, decision_id, option_id, rationale) -> dict:
         raise ServiceError(409, "Add at least 2 options before saving a final decision.")  # BR-18
     if option_id not in {o.id for o in d.options}:
         raise ServiceError(422, "The chosen option does not belong to this decision.")  # BR-19
+    before = _begin_versioned(db, d)
     d.status = "Decided"
     d.final_option_id = option_id
     d.rationale = rationale or ""
     d.decided_at = utcnow()
-    db.commit()
-    return detail(d)
+    return _commit_versioned(db, d, uid, before)
 
 
 # ---------- options ----------
 def add_option(db, uid, decision_id, name, notes) -> dict:
     d = _decision(db, uid, decision_id)
     _require_draft(d)
+    before = _begin_versioned(db, d)
     pos = max((o.position for o in d.options), default=-1) + 1
-    repo.add(db, Option(decision_id=d.id, name=name, notes=notes, position=pos))
-    db.refresh(d)
-    return detail(d)
+    db.add(Option(decision_id=d.id, name=name, notes=notes, position=pos))
+    return _commit_versioned(db, d, uid, before)
 
 
 def update_option(db, uid, option_id, name, notes) -> dict:
@@ -183,7 +212,7 @@ def update_option(db, uid, option_id, name, notes) -> dict:
         o.name = name
     if notes is not None:
         o.notes = notes
-    db.commit()
+    db.commit()  # renames/notes are not significant (BR-28)
     return detail(o.decision)
 
 
@@ -193,12 +222,12 @@ def delete_option(db, uid, option_id) -> dict:
     _require_draft(d)
     if d.final_option_id == o.id:  # BR-13
         raise ServiceError(409, "The chosen option cannot be deleted.")
-    repo.delete(db, o)
-    db.refresh(d)
-    return detail(d)
+    before = _begin_versioned(db, d)
+    db.delete(o)
+    return _commit_versioned(db, d, uid, before)
 
 
-# ---------- pros / cons ----------
+# ---------- pros / cons (never create versions, BR-28) ----------
 def add_item(db, uid, option_id, type_, text, weight) -> dict:
     o = _option(db, uid, option_id)
     _require_draft(o.decision)
@@ -236,12 +265,11 @@ def save_outcome(db, uid, decision_id, note, rating) -> dict:
     d = _decision(db, uid, decision_id)
     if d.status != "Decided":  # BR-23
         raise ServiceError(409, "Save a final decision before recording its outcome.")
+    before = _begin_versioned(db, d)
     if d.outcome:
         d.outcome.note = note
         d.outcome.rating = rating
         d.outcome.reviewed_at = utcnow()  # BR-25
-        db.commit()
     else:
-        repo.add(db, Outcome(decision_id=d.id, note=note, rating=rating))
-    db.refresh(d)
-    return detail(d)
+        db.add(Outcome(decision_id=d.id, note=note, rating=rating))
+    return _commit_versioned(db, d, uid, before)
