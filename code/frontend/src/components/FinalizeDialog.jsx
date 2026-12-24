@@ -24,8 +24,8 @@ export default function FinalizeDialog({ options, onSubmit, onCancel }) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={onCancel}>
-      <form className="modal card" onClick={(e) => e.stopPropagation()} onSubmit={submit} data-testid="finalize-dialog">
+    <div className="modal-backdrop" role="presentation" onClick={onCancel}>
+      <form className="modal card" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} onSubmit={submit} data-testid="finalize-dialog">
         <h3>Save final decision</h3>
         {tooFew ? (
           <div className="banner banner-warn">Add at least 2 options before saving a final decision.</div>
@@ -52,7 +52,7 @@ export default function FinalizeDialog({ options, onSubmit, onCancel }) {
         {err && <div className="banner banner-error">{err}</div>}
         <div className="modal-actions">
           <button type="button" className="btn btn-secondary" onClick={onCancel}>Cancel</button>
-          <button className="btn btn-primary" disabled={tooFew || busy} data-testid="finalize-submit">{busy ? "Saving…" : "Save decision"}</button>
+          <button type="submit" className="btn btn-primary" disabled={tooFew || busy} data-testid="finalize-submit">{busy ? "Saving…" : "Save decision"}</button>
         </div>
       </form>
     </div>

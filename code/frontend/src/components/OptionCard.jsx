@@ -41,8 +41,8 @@ export default function OptionCard({ option, locked, onRename, onDelete, onAddIt
           {editing ? (
             <span className="inline-edit">
               <input value={name} onChange={(e) => setName(e.target.value)} data-testid="option-name-input" />
-              <button className="btn btn-primary btn-sm" onClick={saveName}>Save</button>
-              <button className="btn btn-secondary btn-sm" onClick={() => { setEditing(false); setName(option.name); }}>Cancel</button>
+              <button type="button" className="btn btn-primary btn-sm" onClick={saveName}>Save</button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setEditing(false); setName(option.name); }}>Cancel</button>
             </span>
           ) : (
             <h3 data-testid="option-name">{option.name}</h3>
@@ -71,7 +71,7 @@ export default function OptionCard({ option, locked, onRename, onDelete, onAddIt
                           onChange={(e) => onUpdateItem(it.id, { weight: Number(e.target.value) }).catch(() => {})}>
                     {[1, 2, 3, 4, 5].map((w) => <option key={w} value={w}>{w}</option>)}
                   </select>
-                  <button className="icon-btn" aria-label="Remove" data-testid="item-delete"
+                  <button type="button" className="icon-btn" aria-label="Remove" data-testid="item-delete"
                           onClick={() => onDeleteItem(it.id)}>✕</button>
                 </>
               )}
@@ -93,12 +93,12 @@ export default function OptionCard({ option, locked, onRename, onDelete, onAddIt
             <select value={weight} onChange={(e) => setWeight(e.target.value)} data-testid="item-weight" aria-label="Weight">
               {[1, 2, 3, 4, 5].map((w) => <option key={w} value={w}>Weight {w}</option>)}
             </select>
-            <button className="btn btn-secondary" disabled={busy} data-testid="item-add">Add</button>
+            <button type="submit" className="btn btn-secondary" disabled={busy} data-testid="item-add">Add</button>
           </form>
           {err && <small className="field-error">{err}</small>}
           <div className="option-foot">
-            <button className="btn btn-link" onClick={() => setEditing(true)}>Rename</button>
-            <button className="btn btn-link danger" data-testid="option-delete" onClick={() => onDelete(option.id)}>Remove option</button>
+            <button type="button" className="btn btn-link" onClick={() => setEditing(true)}>Rename</button>
+            <button type="button" className="btn btn-link danger" data-testid="option-delete" onClick={() => onDelete(option.id)}>Remove option</button>
           </div>
         </>
       )}

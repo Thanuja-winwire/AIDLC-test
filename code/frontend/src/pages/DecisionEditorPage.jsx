@@ -45,7 +45,7 @@ export default function DecisionEditorPage({ id }) {
         <h3>{error.status === 404 ? "Decision not found" : "We couldn’t load this decision"}</h3>
         <p className="muted">{error.message}</p>
         <a className="btn btn-secondary" href="#/">Back to list</a>
-        {error.status !== 404 && <button className="btn btn-secondary" onClick={load}>Try again</button>}
+        {error.status !== 404 && <button type="button" className="btn btn-secondary" onClick={load}>Try again</button>}
       </div>
     );
   }
@@ -103,9 +103,9 @@ export default function DecisionEditorPage({ id }) {
         <div className="head-actions">
           <StatusBadge status={d.status} />
           {!locked && (
-            <button className="btn btn-primary" onClick={() => setShowFinalize(true)} data-testid="finalize-btn">Save final decision</button>
+            <button type="button" className="btn btn-primary" onClick={() => setShowFinalize(true)} data-testid="finalize-btn">Save final decision</button>
           )}
-          <button className="btn btn-ghost danger" onClick={() => setShowDelete(true)} data-testid="delete-decision-btn">Delete</button>
+          <button type="button" className="btn btn-ghost danger" onClick={() => setShowDelete(true)} data-testid="delete-decision-btn">Delete</button>
         </div>
       </div>
 
@@ -123,8 +123,8 @@ export default function DecisionEditorPage({ id }) {
       {locked && <OutcomeForm key={d.outcome ? "has" : "none"} outcome={d.outcome} onSave={(note, rating) => mutate(() => api.saveOutcome(d.id, note, rating))} />}
 
       <div className="tabs section-tabs">
-        <button className={`tab ${view === "options" ? "active" : ""}`} onClick={() => setView("options")} data-testid="view-options">Options</button>
-        <button className={`tab ${view === "compare" ? "active" : ""}`} onClick={() => setView("compare")} data-testid="view-compare">Compare</button>
+        <button type="button" className={`tab ${view === "options" ? "active" : ""}`} onClick={() => setView("options")} data-testid="view-options">Options</button>
+        <button type="button" className={`tab ${view === "compare" ? "active" : ""}`} onClick={() => setView("compare")} data-testid="view-compare">Compare</button>
       </div>
 
       {view === "compare" ? (
@@ -151,7 +151,7 @@ export default function DecisionEditorPage({ id }) {
           {!locked && (
             <form className="card add-option" onSubmit={addOption}>
               <input placeholder="New option name (e.g. Option A)" value={optName} onChange={(e) => setOptName(e.target.value)} data-testid="option-name-new" />
-              <button className="btn btn-primary" data-testid="option-add">Add option</button>
+              <button type="submit" className="btn btn-primary" data-testid="option-add">Add option</button>
               {optErr && <small className="field-error">{optErr}</small>}
             </form>
           )}

@@ -8,7 +8,7 @@ export default function ConfirmDialog({ title, message, confirmLabel = "Delete",
   }, [onCancel]);
 
   return (
-    <div className="modal-backdrop" onClick={onCancel}>
+    <div className="modal-backdrop" role="presentation" onClick={onCancel}>
       <div className="modal card" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} data-testid="confirm-dialog">
         <h3>{title}</h3>
         <p className="muted">{message}</p>

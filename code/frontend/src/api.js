@@ -14,7 +14,14 @@ export class ApiError extends Error {
 let onUnauthorized = () => {};
 export const setUnauthorizedHandler = (fn) => (onUnauthorized = fn);
 
+// Only same-origin API paths made of safe segments (optionally with a query string) are allowed.
+const SAFE_PATH = /^\/[\w\-/]*(\?[\w\-=&%.+]*)?$/;
+const seg = (v) => encodeURIComponent(String(v));
+
 async function request(method, path, body) {
+  if (!SAFE_PATH.test(path) || path.includes("//") || path.includes("..")) {
+    throw new ApiError(0, "Invalid request path.");
+  }
   const headers = { "Content-Type": "application/json" };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -45,15 +52,15 @@ export const api = {
     return request("GET", `/decisions${qs ? `?${qs}` : ""}`);
   },
   createDecision: (title, description) => request("POST", "/decisions", { title, description }),
-  getDecision: (id) => request("GET", `/decisions/${id}`),
-  updateDecision: (id, data) => request("PATCH", `/decisions/${id}`, data),
-  deleteDecision: (id) => request("DELETE", `/decisions/${id}`),
-  finalize: (id, option_id, rationale) => request("POST", `/decisions/${id}/finalize`, { option_id, rationale }),
-  addOption: (id, name, notes = "") => request("POST", `/decisions/${id}/options`, { name, notes }),
-  updateOption: (oid, data) => request("PATCH", `/options/${oid}`, data),
-  deleteOption: (oid) => request("DELETE", `/options/${oid}`),
-  addItem: (oid, data) => request("POST", `/options/${oid}/items`, data),
-  updateItem: (iid, data) => request("PATCH", `/items/${iid}`, data),
-  deleteItem: (iid) => request("DELETE", `/items/${iid}`),
-  saveOutcome: (id, note, rating) => request("PUT", `/decisions/${id}/outcome`, { note, rating }),
+  getDecision: (id) => request("GET", `/decisions/${seg(id)}`),
+  updateDecision: (id, data) => request("PATCH", `/decisions/${seg(id)}`, data),
+  deleteDecision: (id) => request("DELETE", `/decisions/${seg(id)}`),
+  finalize: (id, option_id, rationale) => request("POST", `/decisions/${seg(id)}/finalize`, { option_id, rationale }),
+  addOption: (id, name, notes = "") => request("POST", `/decisions/${seg(id)}/options`, { name, notes }),
+  updateOption: (oid, data) => request("PATCH", `/options/${seg(oid)}`, data),
+  deleteOption: (oid) => request("DELETE", `/options/${seg(oid)}`),
+  addItem: (oid, data) => request("POST", `/options/${seg(oid)}/items`, data),
+  updateItem: (iid, data) => request("PATCH", `/items/${seg(iid)}`, data),
+  deleteItem: (iid) => request("DELETE", `/items/${seg(iid)}`),
+  saveOutcome: (id, note, rating) => request("PUT", `/decisions/${seg(id)}/outcome`, { note, rating }),
 };

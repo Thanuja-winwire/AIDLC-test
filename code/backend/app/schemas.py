@@ -3,7 +3,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, field_validator
 
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$")
 
 
 def clean(value, label: str, max_len: int, required: bool):

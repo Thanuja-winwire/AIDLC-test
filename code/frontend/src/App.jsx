@@ -14,6 +14,13 @@ function useHashRoute() {
   return hash;
 }
 
+// Remove trailing slashes but always keep the first character (linear time, no regex).
+function stripTrailingSlashes(s) {
+  let end = s.length;
+  while (end > 1 && s[end - 1] === "/") end -= 1;
+  return s.slice(0, end);
+}
+
 function NotFoundPage({ path }) {
   return (
     <section
@@ -44,7 +51,7 @@ export default function App() {
   if (!user) return <AuthPage />;
 
   // Strip any query string, and a trailing slash, before matching.
-  const path = hash.replace(/^#/, "").split("?")[0].replace(/(.)\/+$/, "$1") || "/";
+  const path = stripTrailingSlashes(hash.replace(/^#/, "").split("?")[0]) || "/";
   const match = path.match(/^\/decisions\/(\d+)$/);
 
   let page;
