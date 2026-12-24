@@ -102,6 +102,7 @@ export default function DecisionEditorPage({ id }) {
         </div>
         <div className="head-actions">
           <StatusBadge status={d.status} />
+          <a className="btn btn-secondary" href={`#/decisions/${d.id}/history`} data-testid="history-btn">Version history</a>
           {!locked && (
             <button type="button" className="btn btn-primary" onClick={() => setShowFinalize(true)} data-testid="finalize-btn">Save final decision</button>
           )}
@@ -167,7 +168,7 @@ export default function DecisionEditorPage({ id }) {
       )}
       {showDelete && (
         <ConfirmDialog title="Delete this decision?" busy={deleting} onCancel={() => setShowDelete(false)} onConfirm={doDelete}
-          message="This permanently removes the decision, its options, pros/cons and any outcome. This can’t be undone." />
+          message="This permanently deletes the decision and its entire version history, including its options, pros/cons and any outcome. This can’t be undone." />
       )}
     </div>
   );

@@ -13,8 +13,8 @@ export default function ConfirmDialog({ title, message, confirmLabel = "Delete",
         <h3>{title}</h3>
         <p className="muted">{message}</p>
         <div className="modal-actions">
-          <button className="btn btn-secondary" onClick={onCancel} data-testid="confirm-cancel">Cancel</button>
-          <button className="btn btn-danger" onClick={onConfirm} disabled={busy} data-testid="confirm-ok">
+          <button type="button" className="btn btn-secondary" onClick={onCancel} data-testid="confirm-cancel">Cancel</button>
+          <button type="button" className="btn btn-danger" onClick={onConfirm} disabled={busy} data-testid="confirm-ok">
             {busy ? "Deleting…" : confirmLabel}
           </button>
         </div>
