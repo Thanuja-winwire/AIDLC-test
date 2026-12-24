@@ -3,6 +3,9 @@ import { useAuth } from "./auth.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import DecisionListPage from "./pages/DecisionListPage.jsx";
 import DecisionEditorPage from "./pages/DecisionEditorPage.jsx";
+import VersionHistoryPage from "./pages/VersionHistoryPage.jsx";
+import VersionViewerPage from "./pages/VersionViewerPage.jsx";
+import VersionDiffPage from "./pages/VersionDiffPage.jsx";
 
 function useHashRoute() {
   const [hash, setHash] = useState(window.location.hash || "#/");
@@ -51,13 +54,24 @@ export default function App() {
   if (!user) return <AuthPage />;
 
   // Strip any query string, and a trailing slash, before matching.
-  const path = stripTrailingSlashes(hash.replace(/^#/, "").split("?")[0]) || "/";
-  const match = path.match(/^\/decisions\/(\d+)$/);
+  const [rawPath, query = ""] = hash.replace(/^#/, "").split("?");
+  const path = stripTrailingSlashes(rawPath) || "/";
+  const params = new URLSearchParams(query);
+  const editor = path.match(/^\/decisions\/(\d+)$/);
+  const history = path.match(/^\/decisions\/(\d+)\/history$/);
+  const viewer = path.match(/^\/decisions\/(\d+)\/versions\/(\d+)$/);
+  const compare = path.match(/^\/decisions\/(\d+)\/compare$/);
 
   let page;
   if (path === "/") page = <DecisionListPage />;
-  else if (match) page = <DecisionEditorPage key={match[1]} id={Number(match[1])} />;
-  else page = <NotFoundPage path={hash} />;
+  else if (editor) page = <DecisionEditorPage key={editor[1]} id={Number(editor[1])} />;
+  else if (history) page = <VersionHistoryPage key={history[1]} id={Number(history[1])} />;
+  else if (viewer) page = <VersionViewerPage key={`${viewer[1]}-${viewer[2]}`} id={Number(viewer[1])} number={Number(viewer[2])} />;
+  else if (compare) {
+    const from = Number(params.get("from"));
+    const to = Number(params.get("to"));
+    page = <VersionDiffPage key={`${compare[1]}-${from}-${to}`} id={Number(compare[1])} from={from} to={to} />;
+  } else page = <NotFoundPage path={hash} />;
 
   return (
     <div className="app-shell">

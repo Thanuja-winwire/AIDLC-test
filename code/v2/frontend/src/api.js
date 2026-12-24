@@ -63,4 +63,7 @@ export const api = {
   updateItem: (iid, data) => request("PATCH", `/items/${seg(iid)}`, data),
   deleteItem: (iid) => request("DELETE", `/items/${seg(iid)}`),
   saveOutcome: (id, note, rating) => request("PUT", `/decisions/${seg(id)}/outcome`, { note, rating }),
+  listVersions: (id) => request("GET", `/decisions/${seg(id)}/versions`),
+  getVersion: (id, n) => request("GET", `/decisions/${seg(id)}/versions/${seg(n)}`),
+  restoreVersion: (id, n) => request("POST", `/decisions/${seg(id)}/versions/${seg(n)}/restore`),
 };
