@@ -1,5 +1,19 @@
 {
-  "attempts": {},
+  "attempts": {
+    "SQ-17520179": 1,
+    "SQ-34b4829e": 1,
+    "SQ-4f2ce6b6": 1,
+    "SQ-5787cbef": 1,
+    "SQ-6eb83900": 1,
+    "SQ-a48a79a5": 1,
+    "SQ-aa39540c": 1,
+    "SQ-be7953a5": 1,
+    "SQ-c3d547a8": 1,
+    "SQ-c9ad9a1d": 1,
+    "SQ-d6432f74": 1,
+    "SQ-da6a474f": 1,
+    "SQ-fe6265af": 1
+  },
   "baseline": {
     "analysis_id": "5873160b-2c0a-4aa2-b669-2e7ae0f6e066",
     "executed_at": "2026-12-24T06:01:12+0000",
@@ -136,7 +150,19 @@
       }
     ]
   },
-  "files": [],
+  "files": [
+    "code/backend/app/schemas.py",
+    "code/frontend/src/App.jsx",
+    "code/frontend/src/api.js",
+    "code/frontend/src/auth.jsx",
+    "code/frontend/src/components/ConfirmDialog.jsx",
+    "code/frontend/src/components/FinalizeDialog.jsx",
+    "code/frontend/src/components/OptionCard.jsx",
+    "code/frontend/src/components/OutcomeForm.jsx",
+    "code/frontend/src/pages/AuthPage.jsx",
+    "code/frontend/src/pages/DecisionEditorPage.jsx",
+    "code/frontend/src/pages/DecisionListPage.jsx"
+  ],
   "history": [],
   "requirement_version": 1,
   "round": 1,
@@ -157,5 +183,5 @@
     "SQ-c3d547a8"
   ],
   "started_at": "2026-12-24T06:06:54.667821+00:00",
-  "status": "fixing"
+  "status": "awaiting_review"
 }
